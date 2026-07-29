@@ -63,7 +63,10 @@ app.config["MAIL_USERNAME"] = config.MAIL_USERNAME
 app.config["MAIL_PASSWORD"] = config.MAIL_PASSWORD
 
 mail = Mail(app)
-
+print("MAIL_SERVER:", app.config["MAIL_SERVER"])
+print("MAIL_PORT:", app.config["MAIL_PORT"])
+print("MAIL_USE_TLS:", app.config["MAIL_USE_TLS"])
+print("MAIL_USE_SSL:", app.config["MAIL_USE_SSL"])
 # ==========================
 # HOME PAGE
 # ==========================
