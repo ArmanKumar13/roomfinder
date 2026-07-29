@@ -1,46 +1,117 @@
 import os
-import requests
-import random
 import random
 import time
+import re
+import requests
+import smtplib
 import cloudinary
 import cloudinary.uploader
-from werkzeug.utils import secure_filename
+
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+
 from flask import Flask, render_template, request, redirect, flash, session
 from flask_mysqldb import MySQL
 from flask_bcrypt import Bcrypt
 from MySQLdb.cursors import DictCursor
-from flask_mail import Mail, Message
+from werkzeug.utils import secure_filename
+
 import config
-import re
 
 app = Flask(__name__)
 
+# =====================================
 # Secret Key
+# =====================================
 app.secret_key = config.SECRET_KEY
 
-# -----------------------------
+# =====================================
 # MySQL Configuration
-# -----------------------------
+# =====================================
 app.config["MYSQL_HOST"] = config.MYSQL_HOST
 app.config["MYSQL_PORT"] = int(config.MYSQL_PORT)
 app.config["MYSQL_USER"] = config.MYSQL_USER
 app.config["MYSQL_PASSWORD"] = config.MYSQL_PASSWORD
 app.config["MYSQL_DB"] = config.MYSQL_DB
+
 app.config["MYSQL_CUSTOM_OPTIONS"] = {
     "ssl": {
         "ca": config.MYSQL_SSL_CA
     }
 }
+
+mysql = MySQL(app)
+bcrypt = Bcrypt(app)
+
+# =====================================
+# Cloudinary Configuration
+# =====================================
+cloudinary.config(
+    cloud_name=config.CLOUDINARY_CLOUD_NAME,
+    api_key=config.CLOUDINARY_API_KEY,
+    api_secret=config.CLOUDINARY_API_SECRET,
+    secure=True
+)
+
+# =====================================
+# Upload Folder
+# =====================================
+UPLOAD_FOLDER = "uploads/rooms"
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
+
 def allowed_file(filename):
     return (
         "." in filename and
         filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
     )
 
+# =====================================
+# Email Function (Brevo SMTP)
+# =====================================
+def send_email(receiver_email, subject, body):
+
+    sender_email = config.MAIL_USERNAME
+    sender_password = config.MAIL_PASSWORD
+
+    message = MIMEMultipart()
+    message["From"] = f"RoomFinder <{sender_email}>"
+    message["To"] = receiver_email
+    message["Subject"] = subject
+
+    message.attach(MIMEText(body, "plain"))
+
+    try:
+        server = smtplib.SMTP(
+            "smtp-relay.brevo.com",
+            587,
+            timeout=30
+        )
+
+        server.ehlo()
+        server.starttls()
+        server.ehlo()
+
+        server.login(sender_email, sender_password)
+
+        server.sendmail(
+            sender_email,
+            receiver_email,
+            message.as_string()
+        )
+
+        server.quit()
+
+        print("Email sent successfully.")
+        return True
+
+    except Exception as e:
+        print("Email Error:", str(e))
+        return False
+
 # Upload Folder
 UPLOAD_FOLDER = "uploads/rooms"
-
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
 # Allowed Image Extensions
@@ -48,25 +119,14 @@ ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
 mysql = MySQL(app)
 bcrypt = Bcrypt(app)
+
 cloudinary.config(
     cloud_name=config.CLOUDINARY_CLOUD_NAME,
     api_key=config.CLOUDINARY_API_KEY,
     api_secret=config.CLOUDINARY_API_SECRET,
     secure=True
 )
-app.config["MAIL_SERVER"] = "smtp-relay.brevo.com"
-app.config["MAIL_PORT"] = 587
-app.config["MAIL_USE_TLS"] = True
-app.config["MAIL_USE_SSL"] = False
 
-app.config["MAIL_USERNAME"] = config.MAIL_USERNAME
-app.config["MAIL_PASSWORD"] = config.MAIL_PASSWORD
-
-mail = Mail(app)
-print("MAIL_SERVER:", app.config["MAIL_SERVER"])
-print("MAIL_PORT:", app.config["MAIL_PORT"])
-print("MAIL_USE_TLS:", app.config["MAIL_USE_TLS"])
-print("MAIL_USE_SSL:", app.config["MAIL_USE_SSL"])
 # ==========================
 # HOME PAGE
 # ==========================
@@ -713,7 +773,6 @@ def forgot_password():
         email = request.form["email"].strip()
 
         cursor = mysql.connection.cursor(DictCursor)
-
         cursor.execute(
             "SELECT id, fullname, email FROM users WHERE email=%s",
             (email,)
@@ -726,15 +785,18 @@ def forgot_password():
             flash("Email not registered.", "danger")
             return render_template("forgot_password.html")
 
+        # Prevent repeated OTP requests within 60 seconds
         last_sent = session.get("otp_time")
         if last_sent and time.time() - last_sent < 60:
             flash("Please wait before requesting another OTP.", "warning")
             return redirect("/verify-otp")
 
+        # Clear previous OTP session
         session.pop("otp_verified", None)
         session.pop("reset_otp", None)
         session.pop("otp_time", None)
 
+        # Generate OTP
         otp = random.randint(100000, 999999)
 
         session["reset_user_id"] = user["id"]
@@ -742,13 +804,8 @@ def forgot_password():
         session["reset_otp"] = str(otp)
         session["otp_time"] = time.time()
 
-        msg = Message(
-            subject="RoomFinder Password Reset OTP",
-            sender=app.config["MAIL_USERNAME"],
-            recipients=[user["email"]]
-        )
-
-        msg.body = f"""
+        # Email body
+        body = f"""
 Hello {user['fullname']},
 
 Your RoomFinder OTP is:
@@ -763,11 +820,13 @@ Regards,
 RoomFinder Team
 """
 
-        try:
-            mail.send(msg)
-        except Exception as e:
-            print("Mail send failed:", e)
-            flash("OTP could not be sent right now. Please try again later.", "danger")
+        # Send Email
+        if not send_email(
+            user["email"],
+            "RoomFinder Password Reset OTP",
+            body
+        ):
+            flash("Unable to send OTP. Please try again later.", "danger")
             return render_template("forgot_password.html")
 
         flash("OTP has been sent to your registered email.", "success")
@@ -827,7 +886,14 @@ def verify_otp():
 def resend_otp():
 
     if "reset_user_id" not in session:
+        flash("Please request an OTP first.", "warning")
         return redirect("/forgot-password")
+
+    # Prevent repeated requests within 60 seconds
+    last_sent = session.get("otp_time")
+    if last_sent and time.time() - last_sent < 60:
+        flash("Please wait before requesting another OTP.", "warning")
+        return redirect("/verify-otp")
 
     cursor = mysql.connection.cursor(DictCursor)
 
@@ -843,18 +909,14 @@ def resend_otp():
         flash("User not found.", "danger")
         return redirect("/forgot-password")
 
+    # Generate new OTP
     otp = random.randint(100000, 999999)
 
     session["reset_otp"] = str(otp)
     session["otp_time"] = time.time()
 
-    msg = Message(
-        subject="RoomFinder Password Reset OTP",
-        sender=app.config["MAIL_USERNAME"],
-        recipients=[user["email"]]
-    )
-
-    msg.body = f"""
+    # Email body
+    body = f"""
 Hello {user['fullname']},
 
 Your new RoomFinder OTP is:
@@ -863,15 +925,19 @@ Your new RoomFinder OTP is:
 
 This OTP is valid for 5 minutes.
 
+If you did not request this password reset, please ignore this email.
+
 Regards,
 RoomFinder Team
 """
 
-    try:
-        mail.send(msg)
-    except Exception as e:
-        print("Mail send failed:", e)
-        flash("OTP could not be sent right now. Please try again later.", "danger")
+    # Send email using SMTP
+    if not send_email(
+        user["email"],
+        "RoomFinder Password Reset OTP",
+        body
+    ):
+        flash("Unable to send OTP. Please try again later.", "danger")
         return redirect("/forgot-password")
 
     flash("A new OTP has been sent to your email.", "success")
