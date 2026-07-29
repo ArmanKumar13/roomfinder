@@ -110,6 +110,10 @@ def send_email(receiver_email, subject, body):
         print("Email Error:", str(e))
         return False
 
+print("=" * 50)
+print("SMTP VERSION OF APP.PY IS RUNNING")
+print("=" * 50)
+
 # Upload Folder
 UPLOAD_FOLDER = "uploads/rooms"
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
