@@ -1,10 +1,8 @@
 import os
-import random
+import secrets
+import hmac
 import time
 import re
-import smtplib
-import ssl
-from email.message import EmailMessage
 import requests
 
 import cloudinary
@@ -82,40 +80,42 @@ def allowed_file(filename):
     )
 
 # =====================================
-# Email Function (Resend API)
+# Email Function (Brevo HTTPS API)
 # =====================================
 def send_email(receiver_email, subject, body):
-    """Send an email through Brevo's authenticated SMTP relay."""
-    required_settings = (
-        config.SMTP_SERVER,
-        config.SMTP_PORT,
-        config.SMTP_USERNAME,
-        config.SMTP_PASSWORD,
-        config.MAIL_DEFAULT_SENDER,
-    )
-    if not all(required_settings):
-        print("Email Error: Brevo SMTP settings are incomplete in .env.")
+    if not config.BREVO_API_KEY or not config.BREVO_SENDER_EMAIL:
+        app.logger.error("Brevo API settings are missing.")
         return False
-
     try:
-        message = EmailMessage()
-        message["From"] = config.MAIL_DEFAULT_SENDER
-        message["To"] = receiver_email
-        message["Subject"] = subject
-        message.set_content(body)
+        response = requests.post(
+            "https://api.brevo.com/v3/smtp/email",
+            headers={"accept": "application/json",
+                     "api-key": config.BREVO_API_KEY,
+                     "content-type": "application/json"},
+            json={"sender": {"name": config.BREVO_SENDER_NAME,
+                             "email": config.BREVO_SENDER_EMAIL},
+                  "to": [{"email": receiver_email}],
+                  "subject": subject, "textContent": body},
+            timeout=(5, 10))
+        if response.status_code == 201:
+            app.logger.info("Brevo accepted the email.")
+            return True
+        app.logger.error("Brevo API error: HTTP %s", response.status_code)
+    except requests.exceptions.RequestException:
+        app.logger.error("Brevo API connection failed.")
+    return False
 
-        with smtplib.SMTP(config.SMTP_SERVER, config.SMTP_PORT, timeout=30) as server:
-            server.ehlo()
-            server.starttls(context=ssl.create_default_context())
-            server.ehlo()
-            server.login(config.SMTP_USERNAME, config.SMTP_PASSWORD)
-            server.send_message(message)
 
-        print("Email sent successfully to:", receiver_email)
-        return True
-    except Exception as e:
-        print("Brevo SMTP Error:", str(e))
-        return False
+def otp_digest(otp):
+    return hmac.new(config.SECRET_KEY.encode(),
+                    f"{session['reset_user_id']}:{session['otp_nonce']}:{otp}".encode(),
+                    "sha256").hexdigest()
+
+
+def clear_reset():
+    for key in ("reset_user_id", "reset_email", "reset_otp", "otp_time",
+                "otp_verified", "otp_verified_at", "otp_nonce", "otp_attempts"):
+        session.pop(key, None)
 
 
 @app.route("/")
@@ -785,11 +785,15 @@ def forgot_password():
         session.pop("otp_time", None)
 
         # Generate OTP
-        otp = random.randint(100000, 999999)
+        otp = 100000 + secrets.randbelow(900000)
 
         session["reset_user_id"] = user["id"]
         session["reset_email"] = user["email"]
-        session["reset_otp"] = str(otp)
+        session.pop("otp_verified", None)
+        session.pop("otp_verified_at", None)
+        session["otp_nonce"] = secrets.token_hex(16)
+        session["otp_attempts"] = 0
+        session["reset_otp"] = otp_digest(str(otp))
         session["otp_time"] = time.time()
 
         # Email body
@@ -814,6 +818,7 @@ RoomFinder Team
             "RoomFinder Password Reset OTP",
             body
         ):
+            clear_reset()
             flash("Unable to send OTP. Please try again later.", "danger")
             return render_template("forgot_password.html")
 
@@ -851,9 +856,16 @@ def verify_otp():
             flash("OTP has expired. Please request a new OTP.", "danger")
             return redirect("/forgot-password")
 
-        if entered_otp == session["reset_otp"]:
+        session["otp_attempts"] = session.get("otp_attempts", 0) + 1
+        if session["otp_attempts"] > 5:
+            clear_reset()
+            flash("Too many attempts. Request a new OTP.", "danger")
+            return redirect("/forgot-password")
+
+        if hmac.compare_digest(otp_digest(entered_otp), session["reset_otp"]):
 
             session["otp_verified"] = True
+            session["otp_verified_at"] = time.time()
 
             session.pop("reset_otp", None)
             session.pop("otp_time", None)
@@ -898,9 +910,13 @@ def resend_otp():
         return redirect("/forgot-password")
 
     # Generate new OTP
-    otp = random.randint(100000, 999999)
+    otp = 100000 + secrets.randbelow(900000)
 
-    session["reset_otp"] = str(otp)
+    session.pop("otp_verified", None)
+    session.pop("otp_verified_at", None)
+    session["otp_nonce"] = secrets.token_hex(16)
+    session["otp_attempts"] = 0
+    session["reset_otp"] = otp_digest(str(otp))
     session["otp_time"] = time.time()
 
     # Email body
@@ -919,12 +935,13 @@ Regards,
 RoomFinder Team
 """
 
-    # Send email using SMTP
+    # Send email using Brevo API
     if not send_email(
         user["email"],
         "RoomFinder Password Reset OTP",
         body
     ):
+        clear_reset()
         flash("Unable to send OTP. Please try again later.", "danger")
         return redirect("/forgot-password")
 
@@ -939,7 +956,8 @@ RoomFinder Team
 @app.route("/reset-password", methods=["GET", "POST"])
 def reset_password():
 
-    if "otp_verified" not in session:
+    if not session.get("otp_verified") or time.time() - session.get("otp_verified_at", 0) > 300:
+        clear_reset()
         flash("Please verify OTP first.", "warning")
         return redirect("/forgot-password")
 
@@ -947,6 +965,10 @@ def reset_password():
 
         password = request.form["password"]
         confirm = request.form["confirm"]
+
+        if len(password) < 8:
+            flash("Password must be at least 8 characters.", "danger")
+            return render_template("reset_password.html")
 
         if password != confirm:
             flash("Passwords do not match.", "danger")
@@ -969,11 +991,7 @@ def reset_password():
         cursor.close()
 
         # Clear all reset session data
-        session.pop("reset_user_id", None)
-        session.pop("reset_email", None)
-        session.pop("reset_otp", None)
-        session.pop("otp_time", None)
-        session.pop("otp_verified", None)
+        clear_reset()
 
         flash("Password updated successfully. Please login.", "success")
         return redirect("/login")
@@ -1625,5 +1643,4 @@ def add_no_cache_headers(response):
 # RUN APP
 # ==========================
 if __name__ == "__main__":
-    app.run(debug=True)
-    owner
+    app.run(debug=False)
