@@ -1,80 +1,421 @@
+
 {% extends "base.html" %}
 
 {% block content %}
 
-<div class="container">
+<div class="rf-home">
 
-    <div class="row align-items-center min-vh-75">
+    <!-- HERO SECTION -->
+    <section class="rf-hero">
+        <div class="container">
+            <div class="row align-items-center g-5">
 
-        <div class="col-lg-6 mb-5 mb-lg-0">
+                <div class="col-lg-6 rf-hero-content">
+                    <div class="rf-floating-card rf-intro-card">
 
-            <span class="badge bg-warning text-dark mb-3 px-3 py-2">
-                Find rooms faster
-            </span>
-
-            <h1 class="display-4 fw-bold mb-3">
-                Find your perfect room or flat with RoomFinder
-            </h1>
-
-            <p class="lead text-muted mb-4">
-                Search, save, and manage vacant rooms near your location with a simple and clean experience.
-            </p>
-
-            <div class="d-flex flex-wrap gap-3">
-                <a href="/register" class="btn btn-success btn-lg px-4">
-                    Register Now
-                </a>
-
-                <a href="/login" class="btn btn-outline-dark btn-lg px-4">
-                    Login
-                </a>
-            </div>
-
-        </div>
-
-        <div class="col-lg-6">
-
-            <div class="card shadow border-0 rounded-4">
-                <div class="card-body p-4 p-md-5">
-
-                    <h3 class="mb-4">Why RoomFinder?</h3>
-
-                    <div class="d-flex align-items-start mb-4">
-                        <div class="me-3 fs-3 text-primary">
-                            <i class="bi bi-search"></i>
+                       <div class="rf-floating-icon">
+                            <i class="bi bi-house-heart-fill"></i>
                         </div>
+
                         <div>
-                            <h5 class="mb-1">Easy search</h5>
-                            <p class="text-muted mb-0">Search by city, state, or room type in seconds.</p>
+                            <strong>Find your happy place</strong>
+                            <small>Comfort meets convenience</small>
                         </div>
+
                     </div>
 
-                    <div class="d-flex align-items-start mb-4">
-                        <div class="me-3 fs-3 text-success">
-                            <i class="bi bi-bookmark-heart"></i>
-                        </div>
-                        <div>
-                            <h5 class="mb-1">Save favourites</h5>
-                            <p class="text-muted mb-0">Keep rooms you like and view them later from your saved list.</p>
-                        </div>
+                    <div class="rf-eyebrow">
+                        <i class="bi bi-stars"></i>
+                        YOUR NEXT HOME STARTS HERE
                     </div>
 
-                    <div class="d-flex align-items-start">
-                        <div class="me-3 fs-3 text-warning">
-                            <i class="bi bi-house-door"></i>
-                        </div>
-                        <div>
-                            <h5 class="mb-1">Owner friendly</h5>
-                            <p class="text-muted mb-0">Owners can add rooms, upload images, and manage listings easily.</p>
-                        </div>
+                    <h1 class="rf-hero-title">
+                        Find a place to call
+                        <span>home.</span>
+                    </h1>
+
+                    <p class="rf-hero-description">
+                        Discover comfortable rooms, beautiful flats
+                        and affordable living spaces that match
+                        your lifestyle and budget.
+                    </p>
+
+                    <div class="rf-hero-buttons">
+
+                        <a href="/tenant-dashboard"
+                           class="rf-btn rf-btn-primary">
+                            Explore Rooms
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+
+                        <a href="/register"
+                           class="rf-btn rf-btn-outline">
+                            <i class="bi bi-house-add"></i>
+                            List Your Property
+                        </a>
+
+                    </div>
+
+                    <div class="rf-trust">
+                        <span>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Easy discovery
+                        </span>
+
+                        <span>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Free registration
+                        </span>
+
+                        <span>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Direct contact
+                        </span>
                     </div>
 
                 </div>
+
+                <div class="col-lg-6">
+
+                    <div class="rf-hero-image-wrapper">
+
+                        <img
+                            src="{{ url_for('static', filename='images/hero-home.jpg') }}"
+                            alt="Beautiful modern living space"
+                            class="rf-hero-image"
+                            fetchpriority="high"
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+
+    <!-- FEATURES SECTION -->
+    <section class="rf-section">
+        <div class="container">
+
+            <div class="rf-section-heading">
+                <span class="rf-section-label">
+                    WHY ROOMFINDER
+                </span>
+
+                <h2>Finding a home, made simple.</h2>
+
+                <p>
+                    Everything you need to discover and manage
+                    rental properties in one place.
+                </p>
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+                    <div class="rf-feature-card">
+
+                        <div class="rf-feature-icon rf-icon-blue">
+                            <i class="bi bi-search"></i>
+                        </div>
+
+                        <h4>Smart Search</h4>
+
+                        <p>
+                            Discover rooms by city, state and room
+                            type to find a space that suits you.
+                        </p>
+
+                        <a href="/tenant-dashboard">
+                            Explore rooms
+                            <i class="bi bi-arrow-up-right"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="rf-feature-card">
+
+                        <div class="rf-feature-icon rf-icon-pink">
+                            <i class="bi bi-heart"></i>
+                        </div>
+
+                        <h4>Save Favourites</h4>
+
+                        <p>
+                            Shortlist the properties you love and
+                            revisit them whenever you want.
+                        </p>
+
+                        <a href="/saved-rooms">
+                            View favourites
+                            <i class="bi bi-arrow-up-right"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="rf-feature-card">
+
+                        <div class="rf-feature-icon rf-icon-green">
+                            <i class="bi bi-house-door"></i>
+                        </div>
+
+                        <h4>Easy Property Listing</h4>
+
+                        <p>
+                            Add rooms, upload property photos
+                            and manage your rental listings easily.
+                        </p>
+
+                        <a href="/register">
+                            Become an owner
+                            <i class="bi bi-arrow-up-right"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+
+    <!-- PROPERTY CATEGORIES -->
+    <section class="rf-section rf-category-section">
+        <div class="container">
+
+            <div class="rf-section-heading">
+
+                <span class="rf-section-label">
+                    EXPLORE YOUR OPTIONS
+                </span>
+
+                <h2>A space for every lifestyle.</h2>
+
+                <p>
+                    Find the right kind of accommodation
+                    for your next chapter.
+                </p>
+
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+
+                    <a href="/tenant-dashboard?search=Single"
+                       class="rf-category-card">
+
+                        <img
+                            src="{{ url_for('static', filename='images/single-room.jpg') }}"
+                            alt="Single bedroom"
+                            loading="lazy"
+                        >
+
+                        <div class="rf-category-overlay">
+
+                            <div>
+                                <h3>Single Rooms</h3>
+                                <p>Your own personal space</p>
+                            </div>
+
+                            <span class="rf-arrow">
+                                <i class="bi bi-arrow-up-right"></i>
+                            </span>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <a href="/tenant-dashboard?search=Flat"
+                       class="rf-category-card">
+
+                        <img
+                            src="{{ url_for('static', filename='images/apartment.jpg') }}"
+                            alt="Modern apartment"
+                            loading="lazy"
+                        >
+
+                        <div class="rf-category-overlay">
+
+                            <div>
+                                <h3>Flats & Apartments</h3>
+                                <p>Live with more comfort</p>
+                            </div>
+
+                            <span class="rf-arrow">
+                                <i class="bi bi-arrow-up-right"></i>
+                            </span>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <a href="/tenant-dashboard?search=PG"
+                       class="rf-category-card">
+
+                        <img
+                            src="{{ url_for('static', filename='images/pg-sharing.jpg') }}"
+                            alt="Shared accommodation"
+                            loading="lazy"
+                        >
+
+                        <div class="rf-category-overlay">
+
+                            <div>
+                                <h3>PG & Sharing</h3>
+                                <p>Affordable shared living</p>
+                            </div>
+
+                            <span class="rf-arrow">
+                                <i class="bi bi-arrow-up-right"></i>
+                            </span>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+
+    <!-- HOW IT WORKS -->
+    <section class="rf-section">
+        <div class="container">
+
+            <div class="rf-section-heading">
+
+                <span class="rf-section-label">
+                    SIMPLE PROCESS
+                </span>
+
+                <h2>Your new home in three steps.</h2>
+
+                <p>
+                    No complicated process.
+                    Just a simpler way to find a room.
+                </p>
+
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+                    <div class="rf-step">
+
+                        <div class="rf-step-icon">
+                            <i class="bi bi-search"></i>
+                            <span>01</span>
+                        </div>
+
+                        <h4>Search</h4>
+
+                        <p>
+                            Browse available rooms in
+                            your preferred location.
+                        </p>
+
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="rf-step">
+
+                        <div class="rf-step-icon">
+                            <i class="bi bi-bookmark-heart"></i>
+                            <span>02</span>
+                        </div>
+
+                        <h4>Shortlist</h4>
+
+                        <p>
+                            Save your favourite properties
+                            and compare your options.
+                        </p>
+
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="rf-step">
+
+                        <div class="rf-step-icon">
+                            <i class="bi bi-telephone"></i>
+                            <span>03</span>
+                        </div>
+
+                        <h4>Connect</h4>
+
+                        <p>
+                            Contact the property owner
+                            and find your next home.
+                        </p>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+
+    <!-- CALL TO ACTION -->
+  <section class="rf-cta-section">
+    <div class="container">
+
+        {% if not session.get('user_id') %}
+
+        <div class="rf-cta">
+
+            <span class="rf-cta-label">
+                START YOUR JOURNEY
+            </span>
+
+            <h2>Your next chapter begins here.</h2>
+
+            <p>
+                Whether you're looking for a room or
+                listing your property, RoomFinder makes
+                it easier.
+            </p>
+
+            <div class="rf-cta-buttons">
+
+                <a href="/register"
+                   class="rf-btn rf-btn-white">
+                    Get Started
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+
+                <a href="/login"
+                   class="rf-btn rf-btn-transparent">
+                    Login to Account
+                </a>
+
             </div>
 
         </div>
 
+        {% endif %}
+
     </div>
+  </section>
 
 </div>
 

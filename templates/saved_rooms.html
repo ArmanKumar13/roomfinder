@@ -1,123 +1,489 @@
+
 {% extends "base.html" %}
+
+{% block title %}Saved Rooms | RoomFinder{% endblock %}
 
 {% block content %}
 
-<div class="container py-4">
+<section class="rf-saved-page">
 
-    <!-- Header -->
+    {% set saved_count = rooms|length if rooms else 0 %}
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
 
-        <div>
-            <h2 class="fw-bold mb-1">
-                <i class="bi bi-heart-fill text-danger me-2"></i>
-                Saved Rooms
-            </h2>
+    <!-- =====================================
+         BACK NAVIGATION
+    ====================================== -->
 
-            <p class="text-muted mb-0">
-                Rooms you've saved for later.
-            </p>
-        </div>
+    <div class="rf-property-navigation">
 
-        <a
-            href="/tenant-dashboard"
-            class="btn btn-outline-primary mt-2 mt-md-0"
-        >
-            <i class="bi bi-search me-1"></i>
-            Find More Rooms
+        <a href="/tenant-dashboard">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to Rooms
+
         </a>
+
+        <span>
+
+            <i class="bi bi-heart"></i>
+
+            My Favourites
+
+        </span>
 
     </div>
 
 
+    <!-- =====================================
+         SAVED ROOMS HERO
+    ====================================== -->
+
+    <div class="rf-saved-hero">
+
+        <div class="rf-saved-hero-content">
+
+            <span class="rf-dashboard-tag">
+
+                <i class="bi bi-heart-fill"></i>
+
+                YOUR PERSONAL COLLECTION
+
+            </span>
+
+            <h1>
+
+                Your Saved <span>Rooms.</span>
+
+            </h1>
+
+            <p>
+
+                Keep your favourite living spaces together
+                and revisit them whenever you're ready
+                to find your next home.
+
+            </p>
+
+
+            <div class="rf-saved-hero-bottom">
+
+
+                <!-- SAVED ROOMS COUNTER -->
+
+                <div class="rf-saved-counter">
+
+                    <div class="rf-saved-counter-icon">
+
+                        <i class="bi bi-heart-fill"></i>
+
+                    </div>
+
+                    <div>
+
+                        <h3>{{ saved_count }}</h3>
+
+                        <small>Saved Properties</small>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FIND MORE ROOMS -->
+
+                <a
+                    href="/tenant-dashboard"
+                    class="rf-saved-explore"
+                >
+
+                    <i class="bi bi-search"></i>
+
+                    Find More Rooms
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- BACKGROUND DECORATION -->
+
+        <div class="rf-saved-decoration">
+
+            <i class="bi bi-heart"></i>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         SAVED LISTING HEADER
+    ====================================== -->
+
+    <div class="rf-listing-header">
+
+        <div>
+
+            <span class="rf-listing-eyebrow">
+
+                <i class="bi bi-heart"></i>
+
+                YOUR FAVOURITES
+
+            </span>
+
+            <h2>Your shortlisted properties</h2>
+
+            <p>
+
+                {{ saved_count }}
+
+                {{ 'property' if saved_count == 1 else 'properties' }}
+
+                saved for later.
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         SAVED PROPERTY CARDS
+    ====================================== -->
+
     {% if rooms %}
 
-    <div class="row g-4">
+    <div class="rf-room-grid">
 
         {% for room in rooms %}
 
-        <div class="col-md-6 col-lg-4">
+        <article class="rf-room-card">
 
-            <div class="card border-0 shadow rounded-4 h-100 overflow-hidden">
 
-                <!-- Room Image -->
+            <!-- PROPERTY IMAGE -->
+
+            <div class="rf-room-image-wrapper">
 
                 {% if room.image_url %}
 
                 <img
                     src="{{ room.image_url }}"
-                    class="card-img-top"
-                    style="height:220px; object-fit:cover;"
+                    class="rf-room-image"
                     alt="{{ room.title }}"
+                    loading="lazy"
+                    onerror="this.hidden=true; this.nextElementSibling.hidden=false;"
                 >
+
+                <div class="rf-room-placeholder" hidden>
+
+                    <i class="bi bi-house-door"></i>
+
+                    <span>Image unavailable</span>
+
+                </div>
 
                 {% else %}
 
-                <img
-                    src="{{ url_for('static', filename='images/no-image.png') }}"
-                    class="card-img-top"
-                    style="height:220px; object-fit:cover;"
-                    alt="No room image"
-                >
+                <div class="rf-room-placeholder">
+
+                    <i class="bi bi-house-door"></i>
+
+                    <span>No image available</span>
+
+                </div>
 
                 {% endif %}
 
 
-                <!-- Room Information -->
+                <!-- SAVED STATUS -->
 
-                <div class="card-body p-4">
+                <span class="rf-saved-status">
 
-                    <div class="d-flex justify-content-between align-items-start mb-2">
+                    <i class="bi bi-heart-fill"></i>
 
-                        <h5 class="fw-bold mb-0">
-                            {{ room.title }}
-                        </h5>
+                    Saved
 
-                        <span class="badge bg-danger-subtle text-danger">
-                            <i class="bi bi-heart-fill"></i>
-                        </span>
-
-                    </div>
+                </span>
 
 
-                    <div class="mb-3">
+                <!-- FILLED HEART BUTTON -->
 
-                        <p class="mb-2">
-                            <i class="bi bi-cash-coin text-success me-2"></i>
+                <button
+                    type="button"
+                    class="rf-saved-heart"
+                    data-room-title="{{ room.title }}"
+                    data-remove-url="/remove-saved/{{ room.id }}"
+                    onclick="openRemoveModal(this)"
+                    title="Remove from Saved"
+                    aria-label="Remove {{ room.title }} from saved rooms"
+                >
 
-                            <strong>Rent:</strong>
+                    <i class="bi bi-heart-fill"></i>
+
+                </button>
+
+            </div>
+
+
+            <!-- PROPERTY INFORMATION -->
+
+            <div class="rf-room-body">
+
+
+                <span class="rf-saved-label">
+
+                    <i class="bi bi-bookmark-check"></i>
+
+                    YOUR SHORTLIST
+
+                </span>
+
+
+                <!-- PROPERTY TITLE -->
+
+                <h3 class="rf-room-title">
+
+                    <a href="/room/{{ room.id }}">
+
+                        {{ room.title }}
+
+                    </a>
+
+                </h3>
+
+
+                <!-- PROPERTY LOCATION -->
+
+                <div class="rf-room-location">
+
+                    <i class="bi bi-geo-alt"></i>
+
+                    <span>
+
+                        {{ room.city }}, {{ room.state }}
+
+                    </span>
+
+                </div>
+
+
+                <!-- PROPERTY RENT -->
+
+                <div class="rf-room-price">
+
+                    <div>
+
+                        <small>Rent</small>
+
+                        <div class="rf-room-price-value">
+
                             ₹{{ room.rent }}
-                        </p>
 
-                        <p class="mb-2">
-                            <i class="bi bi-geo-alt text-danger me-2"></i>
+                        </div>
 
-                            <strong>Location:</strong>
-                            {{ room.city }}, {{ room.state }}
-                        </p>
+                    </div>
+
+                    <div class="rf-room-price-icon">
+
+                        <i class="bi bi-wallet2"></i>
+
+                    </div>
+
+                </div>
+
+
+                <div class="rf-room-divider"></div>
+
+
+                <!-- PROPERTY ACTIONS -->
+
+                <div class="rf-saved-actions">
+
+                    <a
+                        href="/room/{{ room.id }}"
+                        class="rf-room-details-button"
+                    >
+
+                        View Details
+
+                        <i class="bi bi-arrow-right"></i>
+
+                    </a>
+
+
+                    <button
+                        type="button"
+                        class="rf-remove-saved-button"
+                        data-room-title="{{ room.title }}"
+                        data-remove-url="/remove-saved/{{ room.id }}"
+                        onclick="openRemoveModal(this)"
+                    >
+
+                        <i class="bi bi-trash3"></i>
+
+                        Remove from Saved
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+
+    {% else %}
+
+
+    <!-- =====================================
+         EMPTY SAVED ROOMS STATE
+    ====================================== -->
+
+    <div class="rf-saved-empty">
+
+        <div class="rf-saved-empty-icon">
+
+            <i class="bi bi-heart"></i>
+
+        </div>
+
+        <span class="rf-listing-eyebrow">
+
+            YOUR COLLECTION STARTS HERE
+
+        </span>
+
+        <h2>No saved rooms yet</h2>
+
+        <p>
+
+            Found a place you love? Save it to your
+            favourites and keep all your shortlisted
+            properties in one convenient place.
+
+        </p>
+
+
+        <a
+            href="/tenant-dashboard"
+            class="rf-empty-button"
+        >
+
+            <i class="bi bi-search"></i>
+
+            Explore Available Rooms
+
+            <i class="bi bi-arrow-right"></i>
+
+        </a>
+
+
+        <div class="rf-saved-empty-tip">
+
+            <i class="bi bi-info-circle"></i>
+
+            Tap the heart icon on any room to save it here.
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- =====================================
+         REMOVE SAVED ROOM CONFIRMATION MODAL
+    ====================================== -->
+
+    <div
+        class="modal fade"
+        id="rfRemoveSavedModal"
+        tabindex="-1"
+        aria-labelledby="rfRemoveModalTitle"
+        aria-hidden="true"
+    >
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content rf-remove-modal">
+
+                <div class="rf-remove-modal-close">
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"
+                    ></button>
+
+                </div>
+
+
+                <div class="rf-remove-modal-body">
+
+                    <div class="rf-remove-modal-icon">
+
+                        <i class="bi bi-heartbreak"></i>
 
                     </div>
 
 
-                    <!-- Buttons -->
+                    <h3 id="rfRemoveModalTitle">
 
-                    <div class="d-grid gap-2">
+                        Remove saved room?
+
+                    </h3>
+
+                    <p>
+
+                        Are you sure you want to remove
+
+                        <strong id="rfRemoveRoomTitle"></strong>
+
+                        from your saved properties?
+
+                    </p>
+
+                    <small>
+
+                        You can always save this room again later.
+
+                    </small>
+
+
+                    <div class="rf-remove-modal-actions">
+
+                        <button
+                            type="button"
+                            class="rf-remove-cancel"
+                            data-bs-dismiss="modal"
+                        >
+
+                            Keep Room
+
+                        </button>
+
 
                         <a
-                            href="/room/{{ room.id }}"
-                            class="btn btn-primary"
+                            id="rfConfirmRemove"
+                            class="rf-remove-confirm"
                         >
-                            <i class="bi bi-eye me-1"></i>
-                            View Details
-                        </a>
 
-                        <a
-                            href="/remove-saved/{{ room.id }}"
-                            class="btn btn-outline-danger"
-                            onclick="return confirm('Remove this room from saved rooms?')"
-                        >
-                            <i class="bi bi-heartbreak me-1"></i>
-                            Remove from Saved
+                            <i class="bi bi-trash3"></i>
+
+                            Remove Room
+
                         </a>
 
                     </div>
@@ -128,50 +494,45 @@
 
         </div>
 
-        {% endfor %}
-
     </div>
 
-    {% else %}
+</section>
 
-    <!-- Empty State -->
 
-    <div class="card border-0 shadow-sm rounded-4">
+<!-- =====================================
+     REMOVE SAVED ROOM JAVASCRIPT
+====================================== -->
 
-        <div class="card-body text-center py-5">
+<script>
 
-            <div class="mb-3">
+function openRemoveModal(button) {
 
-                <i
-                    class="bi bi-heart text-muted"
-                    style="font-size:4rem;"
-                ></i>
+    const roomTitle = button.dataset.roomTitle;
 
-            </div>
+    const removeUrl = button.dataset.removeUrl;
 
-            <h4 class="fw-bold">
-                No Saved Rooms
-            </h4>
 
-            <p class="text-muted">
-                You haven't saved any rooms yet.
-                Browse available rooms and save the ones you like.
-            </p>
+    document.getElementById(
+        "rfRemoveRoomTitle"
+    ).textContent = roomTitle;
 
-            <a
-                href="/tenant-dashboard"
-                class="btn btn-primary"
-            >
-                <i class="bi bi-search me-1"></i>
-                Browse Rooms
-            </a>
 
-        </div>
+    document.getElementById(
+        "rfConfirmRemove"
+    ).setAttribute("href", removeUrl);
 
-    </div>
 
-    {% endif %}
+    const modalElement = document.getElementById(
+        "rfRemoveSavedModal"
+    );
 
-</div>
+
+    bootstrap.Modal.getOrCreateInstance(
+        modalElement
+    ).show();
+
+}
+
+</script>
 
 {% endblock %}

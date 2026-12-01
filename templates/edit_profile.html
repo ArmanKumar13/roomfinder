@@ -1,182 +1,48 @@
+
 {% extends "base.html" %}
+
+{% block title %}Edit Profile | RoomFinder{% endblock %}
 
 {% block content %}
 
-<div class="container py-4">
+{% set name_parts = (user.fullname or 'User').split() %}
+{% set initials = (
+    name_parts[0][0] ~ name_parts[-1][0]
+    if name_parts|length > 1
+    else name_parts[0][:2] if name_parts else 'U'
+)|upper %}
 
-    <!-- Page Header -->
+<section class="rf-edit-profile-page">
 
-    <div class="text-center mb-4">
+    <!-- Back Navigation -->
 
-        <div class="mb-3">
-            <i class="bi bi-person-gear text-warning"
-               style="font-size: 3rem;">
-            </i>
-        </div>
+    <div class="rf-profile-navigation">
 
-        <h2 class="fw-bold">
-            Edit Profile
-        </h2>
-
-        <p class="text-muted">
-            Update your personal information.
-        </p>
+        <a href="/profile">
+            <i class="bi bi-arrow-left"></i>
+            Back to Profile
+        </a>
 
     </div>
 
 
-    <!-- Profile Card -->
+    <!-- Page Header -->
 
-    <div class="row justify-content-center">
+    <div class="rf-profile-hero rf-edit-profile-hero">
 
-        <div class="col-md-8 col-lg-7">
+        <div class="rf-profile-hero-content">
 
-            <div class="card border-0 shadow rounded-4">
+            <div class="rf-profile-user">
 
-                <div class="card-body p-4 p-md-5">
+                <div class="rf-profile-avatar">
+                    {{ initials }}
+                </div>
 
-                    <form method="POST">
+                <div class="rf-profile-user-info">
 
-                        <!-- Full Name -->
+                    <h2>Edit Profile</h2>
 
-                        <div class="mb-4">
-
-                            <label class="form-label fw-semibold">
-                                <i class="bi bi-person me-1"></i>
-                                Full Name
-                            </label>
-
-                            <input
-                                type="text"
-                                name="fullname"
-                                class="form-control form-control-lg"
-                                value="{{ user.fullname }}"
-                                placeholder="Enter your full name"
-                                autocomplete="name"
-                                required
-                            >
-
-                        </div>
-
-
-                        <!-- Email -->
-
-                        <div class="mb-4">
-
-                            <label class="form-label fw-semibold">
-                                <i class="bi bi-envelope me-1"></i>
-                                Email Address
-                            </label>
-
-                            <input
-                                type="email"
-                                name="email"
-                                class="form-control form-control-lg"
-                                value="{{ user.email }}"
-                                placeholder="Enter your email"
-                                autocomplete="email"
-                                required
-                            >
-
-                        </div>
-
-
-                        <!-- Phone -->
-
-                        <div class="mb-4">
-
-                            <label class="form-label fw-semibold">
-                                <i class="bi bi-telephone me-1"></i>
-                                Phone Number
-                            </label>
-
-                            <input
-                                type="tel"
-                                name="phone"
-                                class="form-control form-control-lg"
-                                value="{{ user.phone }}"
-                                placeholder="Enter 10-digit phone number"
-                                maxlength="10"
-                                autocomplete="tel"
-                                required
-                            >
-
-                        </div>
-
-
-                        <!-- Buttons -->
-
-                        <div class="d-flex flex-wrap gap-2">
-
-                            <button
-                                type="submit"
-                                class="btn btn-success btn-lg flex-grow-1"
-                            >
-
-                                <i class="bi bi-check-circle me-2"></i>
-                                Update Profile
-
-                            </button>
-
-
-                            {% if session.role == "owner" %}
-
-                            <a
-                                href="/owner"
-                                class="btn btn-outline-secondary btn-lg"
-                            >
-
-                                <i class="bi bi-x-circle me-1"></i>
-                                Cancel
-
-                            </a>
-
-                            {% elif session.role == "tenant" %}
-
-                            <a
-                                href="/tenant-dashboard"
-                                class="btn btn-outline-secondary btn-lg"
-                            >
-
-                                <i class="bi bi-x-circle me-1"></i>
-                                Cancel
-
-                            </a>
-
-                            {% elif session.role == "admin" %}
-
-                            <a
-                                href="/admin"
-                                class="btn btn-outline-secondary btn-lg"
-                            >
-
-                                <i class="bi bi-x-circle me-1"></i>
-                                Cancel
-
-                            </a>
-
-                            {% endif %}
-
-                        </div>
-
-                    </form>
-
-
-                    <!-- Security Note -->
-
-                    <div class="alert alert-light border mt-4 mb-0">
-
-                        <small class="text-muted">
-
-                            <i class="bi bi-info-circle me-1"></i>
-
-                            Your password is not changed here.
-                            Use <strong>Change Password</strong> from your
-                            profile to update it.
-
-                        </small>
-
-                    </div>
+                    <p>Update your personal information.</p>
 
                 </div>
 
@@ -184,8 +50,230 @@
 
         </div>
 
+        <div class="rf-profile-decoration"
+             aria-hidden="true">
+
+            <i class="bi bi-person-gear"></i>
+
+        </div>
+
     </div>
 
-</div>
+
+    <!-- Edit Profile Form -->
+
+    <div class="rf-profile-card">
+
+        <form method="POST" id="rfEditProfileForm">
+
+
+            <!-- Full Name -->
+
+            <div class="rf-form-group">
+
+                <label for="editFullName">
+                    Full Name
+                </label>
+
+                <div class="rf-input-wrapper">
+
+                    <i class="bi bi-person rf-input-icon"></i>
+
+                    <input
+                        type="text"
+                        id="editFullName"
+                        name="fullname"
+                        value="{{ user.fullname }}"
+                        placeholder="Enter your full name"
+                        autocomplete="name"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+
+            <!-- Email Address -->
+
+            <div class="rf-form-group">
+
+                <label for="editEmail">
+                    Email Address
+                </label>
+
+                <div class="rf-input-wrapper">
+
+                    <i class="bi bi-envelope rf-input-icon"></i>
+
+                    <input
+                        type="email"
+                        id="editEmail"
+                        name="email"
+                        value="{{ user.email }}"
+                        placeholder="Enter your email"
+                        autocomplete="email"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+
+            <!-- Phone Number -->
+
+            <div class="rf-form-group">
+
+                <label for="editPhone">
+                    Phone Number
+                </label>
+
+                <div class="rf-input-wrapper">
+
+                    <i class="bi bi-telephone rf-input-icon"></i>
+
+                    <input
+                        type="tel"
+                        id="editPhone"
+                        name="phone"
+                        value="{{ user.phone or '' }}"
+                        placeholder="Enter 10-digit phone number"
+                        maxlength="10"
+                        minlength="10"
+                        pattern="[0-9]{10}"
+                        inputmode="numeric"
+                        autocomplete="tel"
+                        title="Enter a valid 10-digit phone number"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+
+            <!-- Form Buttons -->
+
+            <div class="rf-edit-profile-actions">
+
+                <a href="/profile" class="rf-add-cancel">
+
+                    <i class="bi bi-x-circle"></i>
+
+                    Cancel
+
+                </a>
+
+
+                <button
+                    type="submit"
+                    class="rf-auth-submit"
+                    id="rfUpdateProfileButton"
+                >
+
+                    <span id="rfUpdateProfileText">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        Save Changes
+
+                    </span>
+
+                    <span
+                        class="spinner-border spinner-border-sm d-none"
+                        id="rfUpdateProfileSpinner"
+                        aria-hidden="true"
+                    ></span>
+
+                </button>
+
+            </div>
+
+        </form>
+
+
+        <!-- Security Note -->
+
+        <div class="rf-edit-profile-note">
+
+            <i class="bi bi-info-circle"></i>
+
+            <span>
+                To update your password, use
+                <a href="/change-password">
+                    Change Password.
+                </a>
+            </span>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- JavaScript -->
+
+<script>
+
+(function () {
+
+    const form =
+        document.getElementById("rfEditProfileForm");
+
+    const phone =
+        document.getElementById("editPhone");
+
+    const button =
+        document.getElementById("rfUpdateProfileButton");
+
+    const buttonText =
+        document.getElementById("rfUpdateProfileText");
+
+    const spinner =
+        document.getElementById("rfUpdateProfileSpinner");
+
+
+    // Allow only numbers in phone field
+
+    phone.addEventListener("input", function () {
+
+        this.value = this.value
+            .replace(/[^0-9]/g, "")
+            .slice(0, 10);
+
+    });
+
+
+    // Loading animation
+
+    form.addEventListener("submit", function () {
+
+        button.disabled = true;
+
+        buttonText.textContent = "Saving Changes...";
+
+        spinner.classList.remove("d-none");
+
+    });
+
+
+    // Restore button when returning to page
+
+    window.addEventListener("pageshow", function () {
+
+        button.disabled = false;
+
+        buttonText.innerHTML =
+            '<i class="bi bi-check-circle"></i> Save Changes';
+
+        spinner.classList.add("d-none");
+
+    });
+
+})();
+
+</script>
 
 {% endblock %}

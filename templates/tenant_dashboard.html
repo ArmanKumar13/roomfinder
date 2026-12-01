@@ -1,139 +1,470 @@
+
 {% extends "base.html" %}
+
+{% block title %}Explore Rooms | RoomFinder{% endblock %}
 
 {% block content %}
 
-<div class="container mt-4">
+<section class="rf-tenant-dashboard">
 
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <!-- =====================================
+         DASHBOARD STATISTICS
+    ====================================== -->
 
-        <div>
-            <h2 class="mb-1">Available Rooms</h2>
-            <p class="text-muted mb-0">Browse rooms, save favourites, and check availability.</p>
+    {% set total_rooms = rooms|length if rooms else 0 %}
+
+    {% set available_rooms = rooms
+        |selectattr("status", "equalto", "Available")
+        |list|length if rooms else 0 %}
+
+    {% set rented_rooms = total_rooms - available_rooms %}
+
+
+    <!-- =====================================
+         DASHBOARD HERO
+    ====================================== -->
+
+    <div class="rf-dashboard-hero">
+
+        <div class="rf-dashboard-hero-content">
+
+            <span class="rf-dashboard-tag">
+
+                <i class="bi bi-compass"></i>
+
+                DISCOVER YOUR NEXT HOME
+
+            </span>
+
+            <h1>
+                Find a space that
+                <span>feels like home.</span>
+            </h1>
+
+            <p>
+                Explore comfortable rooms, discover new
+                places and find the perfect space for
+                your lifestyle.
+            </p>
+
+
+            <!-- SEARCH FORM -->
+
+            <form
+                method="GET"
+                action="/tenant-dashboard"
+                class="rf-dashboard-search"
+            >
+
+                <div class="rf-dashboard-search-input">
+
+                    <i class="bi bi-search"></i>
+
+                    <input
+                        type="text"
+                        name="search"
+                        placeholder="Search by city, state or room type..."
+                        value="{{ search or '' }}"
+                        aria-label="Search rooms"
+                    >
+
+                    {% if search %}
+
+                    <a
+                        href="/tenant-dashboard"
+                        class="rf-search-clear"
+                        aria-label="Clear search"
+                        title="Clear search"
+                    >
+
+                        <i class="bi bi-x-circle"></i>
+
+                    </a>
+
+                    {% endif %}
+
+                </div>
+
+                <button type="submit">
+
+                    <i class="bi bi-search"></i>
+
+                    Search
+
+                </button>
+
+            </form>
+
         </div>
 
-        <div class="d-flex flex-wrap gap-2">
-            <a href="/saved-rooms" class="btn btn-warning">
-                ❤️ Saved Rooms
-            </a>
 
-            <a href="/profile" class="btn btn-info">
-                My Profile
-            </a>
+        <!-- DECORATIVE BACKGROUND -->
 
-            <a href="/logout" class="btn btn-danger">
-                Logout
-            </a>
+        <div class="rf-dashboard-decoration">
+
+            <i class="bi bi-buildings"></i>
+
         </div>
 
     </div>
 
-    <form method="GET" action="/tenant-dashboard" class="mb-4">
-        <div class="input-group shadow-sm">
-            <input
-                type="text"
-                class="form-control"
-                name="search"
-                placeholder="Search by city, state or room type..."
-                value="{{ search }}"
-            >
-            <button class="btn btn-primary">
-                Search
-            </button>
+
+    <!-- =====================================
+         ROOM STATISTICS
+    ====================================== -->
+
+    <div class="rf-dashboard-stats">
+
+        <!-- TOTAL ROOMS -->
+
+        <div class="rf-stat-card">
+
+            <div class="rf-stat-icon rf-stat-blue">
+
+                <i class="bi bi-house-door"></i>
+
+            </div>
+
+            <div class="rf-stat-content">
+
+                <span>Total Results</span>
+
+                <h3>{{ total_rooms }}</h3>
+
+                <small>Rooms found</small>
+
+            </div>
+
         </div>
-    </form>
 
-    <div class="row">
 
-        {% if rooms %}
+        <!-- AVAILABLE ROOMS -->
 
-            {% for room in rooms %}
-            <div class="col-md-4 mb-4">
+        <div class="rf-stat-card">
 
-                <div class="card shadow h-100 border-0 rounded-4 overflow-hidden">
+            <div class="rf-stat-icon rf-stat-green">
 
-                    {% if room.image_url %}
+                <i class="bi bi-check-circle"></i>
 
-                        <img
-                           src="{{ room.image_url }}"
-                           class="card-img-top"
-                           style="height:220px;object-fit:cover;"
-                           alt="Room Image"
-                        >
+            </div>
 
-                    {% else %}
+            <div class="rf-stat-content">
 
-                        <img
-                            src="{{ url_for('static', filename='images/no-image.png') }}"
-                            class="card-img-top"
-                            style="height:220px;object-fit:cover;"
-                            alt="No Image"
-                        >
+                <span>Available Rooms</span>
 
-                    {% endif %}
+                <h3>{{ available_rooms }}</h3>
 
-                    <div class="card-body d-flex flex-column">
+                <small>Ready to explore</small>
 
-                        <div class="d-flex justify-content-between align-items-start mb-2">
-                            <h4 class="mb-0">{{ room.title }}</h4>
+            </div>
 
-                            {% if room.status == "Available" %}
-                                <span class="badge bg-success">Available</span>
-                            {% else %}
-                                <span class="badge bg-danger">Rented</span>
-                            {% endif %}
+        </div>
+
+
+        <!-- RENTED ROOMS -->
+
+        <div class="rf-stat-card">
+
+            <div class="rf-stat-icon rf-stat-orange">
+
+                <i class="bi bi-key"></i>
+
+            </div>
+
+            <div class="rf-stat-content">
+
+                <span>Rented Rooms</span>
+
+                <h3>{{ rented_rooms }}</h3>
+
+                <small>Currently occupied</small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         ROOM LISTING HEADER
+    ====================================== -->
+
+    <div class="rf-listing-header">
+
+        <div>
+
+            <span class="rf-listing-eyebrow">
+
+                <i class="bi bi-grid"></i>
+
+                PROPERTY LISTINGS
+
+            </span>
+
+            <h2>Explore Rooms</h2>
+
+            {% if search %}
+
+                <p>
+                    {{ total_rooms }} results found for
+                    <strong>"{{ search }}"</strong>
+                </p>
+
+            {% else %}
+
+                <p>
+                    Discover your next living space.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- SAVED ROOMS BUTTON -->
+
+        <a href="/saved-rooms"
+           class="rf-saved-rooms-button">
+
+            <i class="bi bi-heart"></i>
+
+            Saved Rooms
+
+        </a>
+
+    </div>
+
+
+    <!-- =====================================
+         ROOM LISTINGS
+    ====================================== -->
+
+    {% if rooms %}
+
+    <div class="rf-room-grid">
+
+        {% for room in rooms %}
+
+        <article class="rf-room-card">
+
+
+            <!-- ROOM IMAGE -->
+
+            <div class="rf-room-image-wrapper">
+
+                {% if room.image_url %}
+
+                    <img
+                        src="{{ room.image_url }}"
+                        class="rf-room-image"
+                        alt="{{ room.title }}"
+                        loading="lazy"
+                        onerror="this.hidden=true; this.nextElementSibling.hidden=false;"
+                    >
+
+                    <div
+                        class="rf-room-placeholder"
+                        hidden
+                    >
+
+                        <i class="bi bi-house-door"></i>
+
+                        <span>Image unavailable</span>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="rf-room-placeholder">
+
+                        <i class="bi bi-house-door"></i>
+
+                        <span>No image available</span>
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- ROOM STATUS -->
+
+                {% if room.status == "Available" %}
+
+                    <span class="rf-room-status rf-status-available">
+
+                        <i class="bi bi-circle-fill"></i>
+
+                        Available
+
+                    </span>
+
+                {% else %}
+
+                    <span class="rf-room-status rf-status-rented">
+
+                        <i class="bi bi-circle-fill"></i>
+
+                        Rented
+
+                    </span>
+
+                {% endif %}
+                
+            </div>
+
+
+            <!-- ROOM INFORMATION -->
+
+            <div class="rf-room-body">
+
+
+                <!-- ROOM TYPE -->
+
+                <span class="rf-room-type">
+
+                    <i class="bi bi-building"></i>
+
+                    {{ room.room_type }}
+
+                </span>
+
+
+                <!-- ROOM TITLE -->
+
+                <h3 class="rf-room-title">
+
+                    <a href="/room/{{ room.id }}">
+
+                        {{ room.title }}
+
+                    </a>
+
+                </h3>
+
+
+                <!-- LOCATION -->
+
+                <div class="rf-room-location">
+
+                    <i class="bi bi-geo-alt"></i>
+
+                    <span>
+                        {{ room.city }}, {{ room.state }}
+                    </span>
+
+                </div>
+
+
+                <!-- RENT -->
+
+                <div class="rf-room-price">
+
+                    <div>
+
+                        <small>Rent</small>
+
+                        <div class="rf-room-price-value">
+
+                            ₹{{ room.rent }}
+
                         </div>
 
-                        <p class="mb-2">
-                            <strong>Rent:</strong> ₹{{ room.rent }}
-                        </p>
+                    </div>
 
-                        <p class="mb-2">
-                            <strong>Room Type:</strong> {{ room.room_type }}
-                        </p>
+                    <div class="rf-room-price-icon">
 
-                        <p class="mb-2">
-                            <strong>City:</strong> {{ room.city }}
-                        </p>
-
-                        <p class="mb-3">
-                            <strong>State:</strong> {{ room.state }}
-                        </p>
-
-                        <div class="mt-auto">
-                            <a
-                                href="/room/{{ room.id }}"
-                                class="btn btn-primary w-100 mb-2"
-                            >
-                                View Details
-                            </a>
-
-                            <a
-                                href="/save-room/{{ room.id }}"
-                                class="btn btn-outline-danger w-100"
-                            >
-                                ❤️ Save Room
-                            </a>
-                        </div>
+                        <i class="bi bi-wallet2"></i>
 
                     </div>
 
                 </div>
 
-            </div>
-            {% endfor %}
 
-        {% else %}
+                <!-- DIVIDER -->
 
-            <div class="col-12">
-                <div class="alert alert-info shadow-sm">
-                    No rooms found.
+                <div class="rf-room-divider"></div>
+
+
+                <!-- ROOM DETAILS -->
+
+                <div class="rf-room-actions">
+
+                    <a
+                        href="/room/{{ room.id }}"
+                        class="rf-room-details-button"
+                    >
+
+                        View Details
+
+                        <i class="bi bi-arrow-right"></i>
+
+                    </a>
+
                 </div>
+
             </div>
 
-        {% endif %}
+        </article>
+
+        {% endfor %}
 
     </div>
 
-</div>
+
+    {% else %}
+
+
+    <!-- =====================================
+         EMPTY SEARCH RESULTS
+    ====================================== -->
+
+    <div class="rf-room-empty">
+
+        <div class="rf-room-empty-icon">
+
+            <i class="bi bi-search"></i>
+
+        </div>
+
+        <h3>No rooms found</h3>
+
+        {% if search %}
+
+            <p>
+                We couldn't find any rooms matching
+                "{{ search }}". Try searching for a
+                different city, state or room type.
+            </p>
+
+        {% else %}
+
+            <p>
+                There are no rooms to display right now.
+                Please check again later.
+            </p>
+
+        {% endif %}
+
+        <a
+            href="/tenant-dashboard"
+            class="rf-empty-button"
+        >
+
+            <i class="bi bi-arrow-repeat"></i>
+
+            {% if search %}
+                Clear Search
+            {% else %}
+                Refresh Rooms
+            {% endif %}
+
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</section>
 
 {% endblock %}

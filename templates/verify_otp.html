@@ -1,162 +1,546 @@
+
 {% extends "base.html" %}
+
+{% block title %}Verify OTP | RoomFinder{% endblock %}
 
 {% block content %}
 
-<div class="container py-5">
+<section class="rf-recovery-section">
 
-    <div class="row justify-content-center">
+    <div class="rf-recovery-card">
 
-        <div class="col-md-6 col-lg-5">
+        <!-- ROOMFINDER BRAND -->
 
-            <!-- Header -->
+        <a href="/" class="rf-recovery-brand">
 
-            <div class="text-center mb-4">
+            <span class="rf-brand-icon">
+                <i class="bi bi-house-door-fill"></i>
+            </span>
 
-                <div class="mb-3">
-                    <i class="bi bi-shield-check text-success"
-                       style="font-size: 3rem;">
-                    </i>
-                </div>
+            <span>
+                Room<span class="rf-recovery-brand-blue">Finder</span>
+            </span>
 
-                <h2 class="fw-bold">
-                    Verify OTP
-                </h2>
+        </a>
 
-                <p class="text-muted">
-                    Enter the OTP generated for your password reset.
-                </p>
+
+        <!-- RECOVERY PROGRESS -->
+
+        <div class="rf-recovery-progress">
+
+            <div class="rf-recovery-step completed">
+
+                <span>
+                    <i class="bi bi-check-lg"></i>
+                </span>
+
+                <small>Email</small>
 
             </div>
 
+            <div class="rf-recovery-line completed"></div>
 
-            <!-- Card -->
+            <div class="rf-recovery-step active"
+                 aria-current="step">
 
-            <div class="card border-0 shadow rounded-4">
+                <span>2</span>
 
-                <div class="card-body p-4 p-md-5">
+                <small>Verify</small>
 
-                    <div class="text-center mb-4">
+            </div>
 
-                        <span class="badge bg-success-subtle text-success px-3 py-2">
-                            <i class="bi bi-key-fill me-1"></i>
-                            OTP Verification
-                        </span>
+            <div class="rf-recovery-line"></div>
 
-                    </div>
+            <div class="rf-recovery-step">
 
+                <span>3</span>
 
-                    <!-- OTP Form -->
-
-                    <form method="POST">
-
-                        <div class="mb-4">
-
-                            <label class="form-label fw-semibold">
-                                <i class="bi bi-123 me-1"></i>
-                                Enter OTP
-                            </label>
-
-                            <input
-                                type="text"
-                                name="otp"
-                                class="form-control form-control-lg text-center"
-                                placeholder="Enter 6-digit OTP"
-                                maxlength="6"
-                                inputmode="numeric"
-                                autocomplete="one-time-code"
-                                required
-                            >
-
-                        </div>
-
-
-                        <button
-                            type="submit"
-                            class="btn btn-success btn-lg w-100"
-                        >
-
-                            <i class="bi bi-check-circle me-2"></i>
-                            Verify OTP
-
-                        </button>
-
-                    </form>
-
-
-                    <hr class="my-4">
-
-
-                    <!-- Resend OTP -->
-
-                    <div class="text-center">
-
-                        <p
-                            id="timer"
-                            class="text-danger mb-2"
-                        >
-                            Resend OTP in 60 seconds
-                        </p>
-
-                        <a
-                            href="/resend-otp"
-                            id="resendBtn"
-                            class="btn btn-link disabled text-decoration-none"
-                        >
-                            <i class="bi bi-arrow-repeat me-1"></i>
-                            Resend OTP
-                        </a>
-
-                    </div>
-
-
-                    <div class="text-center mt-3">
-
-                        <a
-                            href="/forgot-password"
-                            class="text-decoration-none"
-                        >
-                            <i class="bi bi-arrow-left me-1"></i>
-                            Change Email
-                        </a>
-
-                    </div>
-
-                </div>
+                <small>Reset</small>
 
             </div>
 
         </div>
 
+
+        <!-- HEADER -->
+
+        <div class="rf-recovery-heading">
+
+            <div class="rf-recovery-icon">
+
+                <i class="bi bi-envelope-check"></i>
+
+            </div>
+
+            <h1>Check your email</h1>
+
+            <p>
+                We've sent a 6-digit verification code
+                to your registered email address.
+                Enter the code below to continue.
+            </p>
+
+        </div>
+
+
+        <!-- OTP VERIFICATION FORM -->
+
+        <form method="POST" id="rfOtpForm">
+
+            <fieldset class="rf-otp-group">
+
+                <legend class="rf-otp-label">
+                    Enter Verification Code
+                </legend>
+
+                <div class="rf-otp-inputs">
+
+                    {% for i in range(6) %}
+
+                    <input
+                        type="text"
+                        class="rf-otp-input"
+                        inputmode="numeric"
+                        pattern="[0-9]"
+                        maxlength="1"
+                        placeholder="–"
+                        autocomplete="{{ 'one-time-code' if loop.first else 'off' }}"
+                        aria-label="OTP digit {{ i + 1 }}"
+                        required
+                    >
+
+                    {% endfor %}
+
+                </div>
+
+            </fieldset>
+
+
+            <!-- COMBINED OTP FOR FLASK BACKEND -->
+
+            <input
+                type="hidden"
+                name="otp"
+                id="combinedOtp"
+            >
+
+
+            <!-- VERIFY BUTTON -->
+
+            <button
+                type="submit"
+                class="rf-auth-submit"
+                id="rfVerifyButton"
+            >
+
+                <span id="rfVerifyButtonText">
+
+                    Verify OTP
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </span>
+
+                <span
+                    id="rfVerifySpinner"
+                    class="spinner-border spinner-border-sm d-none"
+                    aria-hidden="true"
+                ></span>
+
+            </button>
+
+        </form>
+
+
+        <!-- INFORMATION BOX -->
+
+        <div class="rf-recovery-info">
+
+            <i class="bi bi-info-circle-fill"></i>
+
+            <p>
+                Didn't receive your verification code?
+                Remember to check your spam or junk folder.
+            </p>
+
+        </div>
+
+
+        <!-- RESEND OTP SECTION -->
+
+        <div class="rf-otp-resend">
+
+            <p>Didn't receive the code?</p>
+
+            <div class="rf-otp-timer" id="rfTimerBox">
+
+                <i class="bi bi-clock"></i>
+
+                <span>
+                    Resend available in
+                </span>
+
+                <strong id="timer">01:00</strong>
+
+            </div>
+
+            <a
+                href="/resend-otp"
+                id="resendBtn"
+                class="rf-resend-button disabled"
+                aria-disabled="true"
+                tabindex="-1"
+            >
+
+                <i class="bi bi-arrow-repeat"></i>
+
+                Resend OTP
+
+            </a>
+
+        </div>
+
+
+        <!-- DIVIDER -->
+
+        <div class="rf-recovery-divider"></div>
+
+
+        <!-- CHANGE EMAIL -->
+
+        <a href="/forgot-password"
+           class="rf-recovery-back">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Change Email
+
+        </a>
+
     </div>
 
-</div>
+</section>
 
 
 <script>
 
-let seconds = 60;
+/* =====================================
+   OTP INPUT ELEMENTS
+===================================== */
+
+const otpInputs = Array.from(
+    document.querySelectorAll(".rf-otp-input")
+);
+
+const combinedOtp = document.getElementById("combinedOtp");
+
+
+/* COMBINE ALL SIX DIGITS */
+
+function updateCombinedOtp() {
+
+    combinedOtp.value = otpInputs
+        .map(input => input.value)
+        .join("");
+
+    otpInputs.forEach(input => {
+
+        input.classList.toggle(
+            "filled",
+            input.value !== ""
+        );
+
+    });
+
+}
+
+
+/* DISTRIBUTE MULTIPLE DIGITS */
+
+function fillOtp(value, startIndex = 0) {
+
+    const digits = value
+        .replace(/\D/g, "")
+        .slice(0, 6);
+
+    if (!digits.length) return;
+
+    if (digits.length === 6) {
+        startIndex = 0;
+    }
+
+    digits.split("").forEach((digit, index) => {
+
+        const position = startIndex + index;
+
+        if (position < otpInputs.length) {
+
+            otpInputs[position].value = digit;
+
+        }
+
+    });
+
+    const nextIndex = Math.min(
+        startIndex + digits.length,
+        otpInputs.length - 1
+    );
+
+    otpInputs[nextIndex].focus();
+
+    updateCombinedOtp();
+
+}
+
+
+/* =====================================
+   AUTOMATIC OTP INPUT NAVIGATION
+===================================== */
+
+otpInputs.forEach((input, index) => {
+
+    input.addEventListener("input", function () {
+
+        const value = this.value.replace(/\D/g, "");
+
+        if (value.length > 1) {
+
+            fillOtp(value, index);
+
+            return;
+
+        }
+
+        this.value = value.slice(0, 1);
+
+        if (this.value && index < otpInputs.length - 1) {
+
+            otpInputs[index + 1].focus();
+
+        }
+
+        updateCombinedOtp();
+
+    });
+
+
+    /* BACKSPACE AND ARROW KEYS */
+
+    input.addEventListener("keydown", function (event) {
+
+        if (event.key === "Backspace" &&
+            !this.value &&
+            index > 0) {
+
+            event.preventDefault();
+
+            otpInputs[index - 1].value = "";
+
+            otpInputs[index - 1].focus();
+
+            updateCombinedOtp();
+
+        }
+
+        if (event.key === "ArrowLeft" && index > 0) {
+
+            event.preventDefault();
+
+            otpInputs[index - 1].focus();
+
+        }
+
+        if (event.key === "ArrowRight" &&
+            index < otpInputs.length - 1) {
+
+            event.preventDefault();
+
+            otpInputs[index + 1].focus();
+
+        }
+
+    });
+
+
+    /* SELECT EXISTING DIGIT ON FOCUS */
+
+    input.addEventListener("focus", function () {
+
+        this.select();
+
+    });
+
+
+    /* PASTE OTP SUPPORT */
+
+    input.addEventListener("paste", function (event) {
+
+        event.preventDefault();
+
+        const pastedText = event.clipboardData.getData("text");
+
+        fillOtp(pastedText, index);
+
+    });
+
+});
+
+
+/* =====================================
+   VERIFY OTP LOADING ANIMATION
+===================================== */
+
+const otpForm = document.getElementById("rfOtpForm");
+
+const verifyButton = document.getElementById("rfVerifyButton");
+
+const verifyButtonText = document.getElementById(
+    "rfVerifyButtonText"
+);
+
+const verifySpinner = document.getElementById(
+    "rfVerifySpinner"
+);
+
+
+otpForm.addEventListener("submit", function (event) {
+
+    updateCombinedOtp();
+
+    if (!/^[0-9]{6}$/.test(combinedOtp.value)) {
+
+        event.preventDefault();
+
+        const emptyInput = otpInputs.find(
+            input => !input.value
+        );
+
+        if (emptyInput) {
+            emptyInput.focus();
+        }
+
+        return;
+
+    }
+
+    verifyButton.disabled = true;
+
+    verifyButtonText.textContent = "Verifying OTP...";
+
+    verifySpinner.classList.remove("d-none");
+
+});
+
+
+/* RESET VERIFY BUTTON ON BROWSER BACK */
+
+window.addEventListener("pageshow", function () {
+
+    verifyButton.disabled = false;
+
+    verifyButtonText.innerHTML =
+        'Verify OTP <i class="bi bi-arrow-right"></i>';
+
+    verifySpinner.classList.add("d-none");
+
+    updateCombinedOtp();
+
+});
+
+
+/* =====================================
+   RESEND OTP COUNTDOWN
+===================================== */
 
 const timer = document.getElementById("timer");
-const resend = document.getElementById("resendBtn");
 
-const interval = setInterval(function () {
+const timerBox = document.getElementById("rfTimerBox");
 
-    seconds--;
+const resendButton = document.getElementById("resendBtn");
 
-    timer.innerHTML =
-        "Resend OTP in " + seconds + " seconds";
+const resendDeadline = Date.now() + 60000;
+
+let resendReady = false;
+
+let resendRequested = false;
+
+
+function updateTimer() {
+
+    const seconds = Math.max(
+        0,
+        Math.ceil((resendDeadline - Date.now()) / 1000)
+    );
+
+    const minutesPart = String(
+        Math.floor(seconds / 60)
+    ).padStart(2, "0");
+
+    const secondsPart = String(
+        seconds % 60
+    ).padStart(2, "0");
+
+    timer.textContent = minutesPart + ":" + secondsPart;
 
     if (seconds <= 0) {
 
-        clearInterval(interval);
+        resendReady = true;
 
-        timer.innerHTML = "";
+        timerBox.classList.add("d-none");
 
-        resend.classList.remove("disabled");
+        resendButton.classList.remove("disabled");
+
+        resendButton.removeAttribute("aria-disabled");
+
+        resendButton.removeAttribute("tabindex");
+
+        return true;
+
+    }
+
+    return false;
+
+}
+
+
+const countdownInterval = setInterval(function () {
+
+    if (updateTimer()) {
+
+        clearInterval(countdownInterval);
 
     }
 
 }, 1000);
+
+updateTimer();
+
+
+/* PREVENT EARLY OR DUPLICATE RESEND */
+
+resendButton.addEventListener("click", function (event) {
+
+    if (!resendReady || resendRequested) {
+
+        event.preventDefault();
+
+        return;
+
+    }
+
+    resendRequested = true;
+
+    this.setAttribute("aria-disabled", "true");
+
+    this.innerHTML =
+        '<span class="spinner-border spinner-border-sm"></span> Sending OTP...';
+
+});
+
+
+/* INITIAL OTP FOCUS */
+
+otpInputs[0].focus();
 
 </script>
 

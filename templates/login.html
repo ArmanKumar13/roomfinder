@@ -1,142 +1,70 @@
+
 {% extends 'base.html' %}
+
+{% block title %}Login | RoomFinder{% endblock %}
 
 {% block content %}
 
-<div class="container py-5">
+<section class="rf-auth-section">
 
-    <div class="row justify-content-center align-items-center">
+    <div class="rf-auth-card">
 
-        <div class="col-md-6 col-lg-5">
+        <!-- LEFT IMAGE SECTION -->
 
-            <div class="text-center mb-4">
+        <div class="rf-auth-visual">
 
-                <div class="mb-3">
-                    <i class="bi bi-house-door-fill text-warning"
-                       style="font-size: 3rem;">
-                    </i>
-                </div>
+            <img
+                src="{{ url_for('static', filename='images/login-room.jpg') }}"
+                alt="Beautiful modern living space"
+                class="rf-auth-image"
+            >
 
-                <h2 class="fw-bold">
-                    Welcome Back
-                </h2>
+            <div class="rf-auth-overlay"></div>
 
-                <p class="text-muted">
-                    Login to continue to RoomFinder
-                </p>
+            <div class="rf-auth-visual-content">
 
-            </div>
+                <a href="/" class="rf-auth-brand">
 
+                    <span class="rf-brand-icon">
+                        <i class="bi bi-house-door-fill"></i>
+                    </span>
 
-            <div class="card border-0 shadow rounded-4">
+                    <span>
+                        Room<span class="rf-auth-brand-blue">Finder</span>
+                    </span>
 
-                <div class="card-body p-4 p-md-5">
+                </a>
 
-                    <form action="/login" method="POST">
+                <div class="rf-auth-visual-bottom">
 
-                        <!-- Email -->
+                    <span class="rf-auth-tag">
+                        <i class="bi bi-stars"></i>
+                        WELCOME HOME
+                    </span>
 
-                        <div class="mb-4">
+                    <h2>
+                        Your perfect
+                        <br>
+                        space awaits.
+                    </h2>
 
-                            <label class="form-label fw-semibold">
-                                <i class="bi bi-envelope me-1"></i>
-                                Email Address
-                            </label>
+                    <p>
+                        Discover comfortable living spaces
+                        and find a place that truly feels
+                        like home.
+                    </p>
 
-                            <input
-                                type="email"
-                                name="email"
-                                class="form-control form-control-lg"
-                                placeholder="Enter your email"
-                                autocomplete="email"
-                                required
-                            >
+                    <div class="rf-auth-benefits">
 
-                        </div>
+                        <span>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Easy search
+                        </span>
 
-
-                        <!-- Password -->
-
-                        <div class="mb-3">
-
-                            <label class="form-label fw-semibold">
-                                <i class="bi bi-lock me-1"></i>
-                                Password
-                            </label>
-
-                            <div class="input-group">
-
-                                <input
-                                    type="password"
-                                    id="loginPassword"
-                                    name="password"
-                                    class="form-control form-control-lg"
-                                    placeholder="Enter your password"
-                                    autocomplete="current-password"
-                                    required
-                                >
-
-                                <button
-                                    type="button"
-                                    class="btn btn-outline-secondary"
-                                    onclick="togglePassword('loginPassword', this)"
-                                    aria-label="Show password"
-                                >
-
-                                    <i class="bi bi-eye"></i>
-
-                                </button>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- Forgot Password -->
-
-                        <div class="text-end mb-4">
-
-                            <a
-                                href="{{ url_for('forgot_password') }}"
-                                class="text-decoration-none"
-                            >
-                                Forgot Password?
-                            </a>
-
-                        </div>
-
-
-                        <!-- Login Button -->
-
-                        <button
-                            type="submit"
-                            class="btn btn-primary btn-lg w-100"
-                        >
-
-                            <i class="bi bi-box-arrow-in-right me-2"></i>
-                            Login
-
-                        </button>
-
-                    </form>
-
-
-                    <hr class="my-4">
-
-
-                    <!-- Register -->
-
-                    <div class="text-center">
-
-                        <p class="text-muted mb-2">
-                            Don't have an account?
-                        </p>
-
-                        <a
-                            href="/register"
-                            class="btn btn-outline-success"
-                        >
-                            Create Account
-                        </a>
+                        <span>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Save favourites
+                        </span>
 
                     </div>
 
@@ -146,10 +74,172 @@
 
         </div>
 
+
+        <!-- RIGHT LOGIN SECTION -->
+
+        <div class="rf-auth-form-area">
+
+            <div class="rf-auth-form-wrapper">
+
+                <div class="rf-auth-heading">
+
+                    <div class="rf-auth-heading-icon">
+                        <i class="bi bi-person"></i>
+                    </div>
+
+                    <h1>Welcome back!</h1>
+
+                    <p>
+                        Sign in to continue your RoomFinder journey.
+                    </p>
+
+                </div>
+
+
+                <!-- LOGIN FORM -->
+
+                <form action="/login"
+                      method="POST"
+                      id="rfLoginForm">
+
+                    <!-- EMAIL -->
+
+                    <div class="rf-form-group">
+
+                        <label for="loginEmail">
+                            Email Address
+                        </label>
+
+                        <div class="rf-input-wrapper">
+
+                            <i class="bi bi-envelope rf-input-icon"></i>
+
+                            <input
+                                type="email"
+                                id="loginEmail"
+                                name="email"
+                                placeholder="Enter your email"
+                                autocomplete="email"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- PASSWORD -->
+
+                    <div class="rf-form-group">
+
+                        <label for="loginPassword">
+                            Password
+                        </label>
+
+                        <div class="rf-input-wrapper">
+
+                            <i class="bi bi-lock rf-input-icon"></i>
+
+                            <input
+                                type="password"
+                                id="loginPassword"
+                                name="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="rf-password-toggle"
+                                onclick="togglePassword('loginPassword', this)"
+                                aria-label="Show password"
+                            >
+
+                                <i class="bi bi-eye"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- FORGOT PASSWORD -->
+
+                    <div class="rf-forgot-password">
+
+                        <a href="{{ url_for('forgot_password') }}">
+                            Forgot Password?
+                        </a>
+
+                    </div>
+
+
+                    <!-- LOGIN BUTTON -->
+
+                    <button
+                        type="submit"
+                        class="rf-auth-submit"
+                        id="rfLoginButton"
+                    >
+
+                        <span id="rfLoginButtonText">
+                            Sign In
+                            <i class="bi bi-arrow-right"></i>
+                        </span>
+
+                        <span
+                            id="rfLoginSpinner"
+                            class="spinner-border spinner-border-sm d-none"
+                            aria-hidden="true"
+                        ></span>
+
+                    </button>
+
+                </form>
+
+
+                <!-- DIVIDER -->
+
+                <div class="rf-auth-divider">
+                    <span>New to RoomFinder?</span>
+                </div>
+
+
+                <!-- REGISTER -->
+
+                <a href="/register"
+                   class="rf-auth-secondary">
+
+                    <i class="bi bi-person-plus"></i>
+                    Create an Account
+
+                </a>
+
+
+                <!-- PRIVACY NOTE -->
+
+                <div class="rf-auth-security">
+
+                    <i class="bi bi-shield-check"></i>
+
+                    Your privacy matters to us.
+
+                </div>
+
+            </div>
+
+        </div>
+
     </div>
 
-</div>
+</section>
 
+{% endblock %}
+
+
+{% block extra_js %}
 
 <script>
 
@@ -189,6 +279,38 @@ function togglePassword(id, button) {
     }
 
 }
+
+
+/* Login loading animation */
+
+const loginForm = document.getElementById("rfLoginForm");
+const loginButton = document.getElementById("rfLoginButton");
+const loginButtonText = document.getElementById("rfLoginButtonText");
+const loginSpinner = document.getElementById("rfLoginSpinner");
+
+loginForm.addEventListener("submit", function () {
+
+    loginButton.disabled = true;
+
+    loginButtonText.textContent = "Signing in...";
+
+    loginSpinner.classList.remove("d-none");
+
+});
+
+
+/* Reset button when returning using browser back button */
+
+window.addEventListener("pageshow", function () {
+
+    loginButton.disabled = false;
+
+    loginButtonText.innerHTML =
+        'Sign In <i class="bi bi-arrow-right"></i>';
+
+    loginSpinner.classList.add("d-none");
+
+});
 
 </script>
 

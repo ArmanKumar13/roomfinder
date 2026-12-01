@@ -1,235 +1,449 @@
+
 {% extends "base.html" %}
+
+{% block title %}My Rooms | RoomFinder{% endblock %}
 
 {% block content %}
 
-<div class="container py-4">
+{% set total = rooms|length if rooms else 0 %}
 
-    <!-- Header -->
+{% set available = rooms|selectattr(
+    'status', 'equalto', 'Available'
+)|list|length if rooms else 0 %}
 
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+{% set rented = total - available %}
 
-        <div>
-            <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-house-gear-fill text-primary fs-3"></i>
 
-                <h2 class="fw-bold mb-0">
-                    My Rooms
-                </h2>
+<section class="rf-myrooms-page">
+
+    <!-- Back Navigation -->
+
+    <div class="rf-myrooms-navigation">
+
+        <a href="/owner">
+            <i class="bi bi-arrow-left"></i>
+            Back to Dashboard
+        </a>
+
+        <span>
+            <i class="bi bi-house-gear"></i>
+            Property Management
+        </span>
+
+    </div>
+
+
+    <!-- Page Banner -->
+
+    <div class="rf-myrooms-hero">
+
+        <div class="rf-myrooms-hero-content">
+
+            <span class="rf-myrooms-tag">
+                <i class="bi bi-buildings"></i>
+                YOUR PROPERTY PORTFOLIO
+            </span>
+
+            <h1>Manage your <span>rooms.</span></h1>
+
+            <p>
+                Manage your listings, update pricing and control
+                property availability from one place.
+            </p>
+
+            <a href="/add-room" class="rf-myrooms-add">
+
+                <i class="bi bi-plus-circle"></i>
+                Add New Room
+
+            </a>
+
+        </div>
+
+        <div class="rf-myrooms-decoration"
+             aria-hidden="true">
+
+            <i class="bi bi-houses"></i>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         PROPERTY STATISTICS
+    ====================================== -->
+
+    <div class="rf-myrooms-stats">
+
+        <!-- Total Rooms -->
+
+        <div class="rf-myrooms-stat">
+
+            <div class="rf-myrooms-stat-icon blue">
+                <i class="bi bi-buildings"></i>
             </div>
 
-            <p class="text-muted mb-0 mt-1">
-                Manage your listings, images, pricing and availability.
-            </p>
+            <div>
+
+                <p>Total Listings</p>
+
+                <h2>{{ total }}</h2>
+
+                <small>All your properties</small>
+
+            </div>
+
         </div>
 
 
-        <a
-            href="/add-room"
-            class="btn btn-success btn-lg"
-        >
-            <i class="bi bi-plus-circle me-1"></i>
-            Add New Room
-        </a>
+        <!-- Available Rooms -->
+
+        <div class="rf-myrooms-stat">
+
+            <div class="rf-myrooms-stat-icon green">
+                <i class="bi bi-house-check"></i>
+            </div>
+
+            <div>
+
+                <p>Available Rooms</p>
+
+                <h2>{{ available }}</h2>
+
+                <small>Ready for tenants</small>
+
+            </div>
+
+        </div>
+
+
+        <!-- Rented Rooms -->
+
+        <div class="rf-myrooms-stat">
+
+            <div class="rf-myrooms-stat-icon orange">
+                <i class="bi bi-key"></i>
+            </div>
+
+            <div>
+
+                <p>Rented Rooms</p>
+
+                <h2>{{ rented }}</h2>
+
+                <small>Currently occupied</small>
+
+            </div>
+
+        </div>
 
     </div>
 
 
     {% if rooms %}
 
-    <!-- Room Count -->
+    <!-- =====================================
+         LISTINGS HEADER
+    ====================================== -->
 
-    <div class="alert alert-light border shadow-sm rounded-3 mb-4">
+    <div class="rf-myrooms-heading">
 
-        <i class="bi bi-houses me-2 text-primary"></i>
+        <div>
 
-        You have
-        <strong>{{ rooms|length }}</strong>
-        room{% if rooms|length != 1 %}s{% endif %}
-        listed on RoomFinder.
+            <h2>Your property listings</h2>
+
+            <p>
+                View and manage all your listed properties.
+            </p>
+
+        </div>
+
+        <span class="rf-myrooms-count"
+              id="rfVisibleRoomCount">
+
+            {{ total }} properties
+
+        </span>
 
     </div>
 
 
-    <div class="row g-4">
+    <!-- =====================================
+         SEARCH AND FILTERS
+    ====================================== -->
+
+    <div class="rf-myrooms-toolbar">
+
+        <div class="rf-myrooms-search">
+
+            <i class="bi bi-search"></i>
+
+            <input
+                type="search"
+                id="rfMyRoomsSearch"
+                placeholder="Search by title, city or room type..."
+                aria-label="Search your properties"
+            >
+
+        </div>
+
+
+        <div class="rf-myrooms-filters">
+
+            <button
+                type="button"
+                class="rf-myrooms-filter active"
+                data-filter="all"
+                aria-pressed="true"
+            >
+
+                All Rooms
+
+                <span>{{ total }}</span>
+
+            </button>
+
+
+            <button
+                type="button"
+                class="rf-myrooms-filter"
+                data-filter="available"
+                aria-pressed="false"
+            >
+
+                Available
+
+                <span>{{ available }}</span>
+
+            </button>
+
+
+            <button
+                type="button"
+                class="rf-myrooms-filter"
+                data-filter="rented"
+                aria-pressed="false"
+            >
+
+                Rented
+
+                <span>{{ rented }}</span>
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         PROPERTY CARDS
+    ====================================== -->
+
+    <div class="row g-4" id="rfMyRoomsGrid">
 
         {% for room in rooms %}
 
-        <div class="col-md-6 col-lg-4">
+        <div
+            class="col-md-6 col-lg-4 rf-myroom-item"
+            data-status="{{ 'available' if room.status == 'Available' else 'rented' }}"
+            data-search="{{ room.title }} {{ room.city }} {{ room.state }} {{ room.room_type }} {{ room.rent }}"
+        >
 
-            <div class="card border-0 shadow rounded-4 h-100 overflow-hidden">
+            <article class="rf-myroom-card">
 
                 <!-- Room Image -->
 
-                <div class="position-relative">
+                <div class="rf-myroom-image">
 
                     {% if room.image %}
 
                     <img
                         src="{{ room.image }}"
-                        class="card-img-top"
-                        style="height:220px;object-fit:cover;"
                         alt="{{ room.title }}"
+                        loading="lazy"
+                        onerror="this.hidden=true; this.nextElementSibling.hidden=false;"
                     >
+
+                    <div class="rf-myroom-placeholder"
+                         hidden>
+
+                        <i class="bi bi-house-door"></i>
+                        <span>No image available</span>
+
+                    </div>
 
                     {% else %}
 
-                    <img
-                        src="{{ url_for('static', filename='images/no-image.png') }}"
-                        class="card-img-top"
-                        style="height:220px;object-fit:cover;"
-                        alt="No room image"
-                    >
+                    <div class="rf-myroom-placeholder">
+
+                        <i class="bi bi-house-door"></i>
+                        <span>No image available</span>
+
+                    </div>
 
                     {% endif %}
 
 
-                    <!-- Status Badge -->
+                    <!-- Availability Badge -->
 
-                    <div class="position-absolute top-0 end-0 m-3">
+                    {% if room.status == "Available" %}
+
+                    <span class="rf-myroom-status available">
+
+                        <span class="rf-status-dot"></span>
+
+                        Available
+
+                    </span>
+
+                    {% else %}
+
+                    <span class="rf-myroom-status rented">
+
+                        <span class="rf-status-dot"></span>
+
+                        Rented
+
+                    </span>
+
+                    {% endif %}
+
+
+                    <!-- Property ID -->
+
+                    <span class="rf-myroom-id">
+
+                        #{{ room.id }}
+
+                    </span>
+
+                </div>
+
+
+                <!-- Property Information -->
+
+                <div class="rf-myroom-body">
+
+                    <span class="rf-myroom-type">
+
+                        <i class="bi bi-house-door"></i>
+
+                        {{ room.room_type }}
+
+                    </span>
+
+
+                    <h3>{{ room.title }}</h3>
+
+
+                    <div class="rf-myroom-location">
+
+                        <i class="bi bi-geo-alt"></i>
+
+                        <span>
+                            {{ room.city }}, {{ room.state }}
+                        </span>
+
+                    </div>
+
+
+                    <!-- Monthly Rent -->
+
+                    <div class="rf-myroom-price">
+
+                        <strong>₹{{ room.rent }}</strong>
+
+                        <span>/ month</span>
+
+                    </div>
+
+
+                    <!-- Availability Management -->
+
+                    <div class="rf-myroom-availability">
+
+                        <span>Property availability</span>
 
                         {% if room.status == "Available" %}
 
-                        <span class="badge bg-success px-3 py-2">
-                            <i class="bi bi-check-circle me-1"></i>
-                            Available
-                        </span>
+                        <a
+                            href="/change-status/{{ room.id }}/Rented"
+                            class="rf-myroom-status-button mark-rented"
+                            data-confirm="rented"
+                            data-room-title="{{ room.title }}"
+                        >
+
+                            <i class="bi bi-house-x"></i>
+
+                            Mark as Rented
+
+                        </a>
 
                         {% else %}
 
-                        <span class="badge bg-danger px-3 py-2">
-                            <i class="bi bi-x-circle me-1"></i>
-                            Rented
-                        </span>
+                        <a
+                            href="/change-status/{{ room.id }}/Available"
+                            class="rf-myroom-status-button mark-available"
+                            data-confirm="available"
+                            data-room-title="{{ room.title }}"
+                        >
+
+                            <i class="bi bi-house-check"></i>
+
+                            Mark as Available
+
+                        </a>
 
                         {% endif %}
 
                     </div>
 
-                </div>
+
+                    <!-- Property Actions -->
+
+                    <div class="rf-myroom-actions">
+
+                        <a
+                            href="/room/{{ room.id }}"
+                            class="rf-myroom-view"
+                        >
+
+                            <i class="bi bi-eye"></i>
+
+                            View Details
+
+                            <i class="bi bi-arrow-right"></i>
+
+                        </a>
 
 
-                <!-- Room Details -->
-
-                <div class="card-body p-4 d-flex flex-column">
-
-                    <h5 class="fw-bold mb-3">
-                        {{ room.title }}
-                    </h5>
-
-
-                    <div class="mb-3">
-
-                        <p class="mb-2">
-
-                            <i class="bi bi-cash-coin text-success me-2"></i>
-
-                            <strong>Rent:</strong>
-                            ₹{{ room.rent }}
-
-                        </p>
-
-
-                        <p class="mb-2">
-
-                            <i class="bi bi-house text-primary me-2"></i>
-
-                            <strong>Room Type:</strong>
-                            {{ room.room_type }}
-
-                        </p>
-
-
-                        <p class="mb-2">
-
-                            <i class="bi bi-geo-alt text-danger me-2"></i>
-
-                            <strong>City:</strong>
-                            {{ room.city }}
-
-                        </p>
-
-
-                        <p class="mb-0">
-
-                            <i class="bi bi-map text-secondary me-2"></i>
-
-                            <strong>State:</strong>
-                            {{ room.state }}
-
-                        </p>
-
-                    </div>
-
-
-                    <hr>
-
-
-                    <!-- Availability -->
-
-                    {% if room.status == "Available" %}
-
-                    <a
-                        href="/change-status/{{ room.id }}/Rented"
-                        class="btn btn-outline-danger w-100 mb-3"
-                        onclick="return confirm('Mark this room as Rented?')"
-                    >
-                        <i class="bi bi-house-x me-1"></i>
-                        Mark as Rented
-                    </a>
-
-                    {% else %}
-
-                    <a
-                        href="/change-status/{{ room.id }}/Available"
-                        class="btn btn-outline-success w-100 mb-3"
-                        onclick="return confirm('Mark this room as Available?')"
-                    >
-                        <i class="bi bi-house-check me-1"></i>
-                        Mark as Available
-                    </a>
-
-                    {% endif %}
-
-
-                    <!-- Action Buttons -->
-
-                    <div class="row g-2 mt-auto">
-
-                        <div class="col-12">
-
-                            <a
-                                href="/room/{{ room.id }}"
-                                class="btn btn-primary w-100"
-                            >
-                                <i class="bi bi-eye me-1"></i>
-                                View Details
-                            </a>
-
-                        </div>
-
-
-                        <div class="col-6">
+                        <div class="rf-myroom-secondary-actions">
 
                             <a
                                 href="/edit-room/{{ room.id }}"
-                                class="btn btn-warning w-100"
+                                class="rf-myroom-edit"
                             >
-                                <i class="bi bi-pencil-square me-1"></i>
+
+                                <i class="bi bi-pencil-square"></i>
+
                                 Edit
+
                             </a>
 
-                        </div>
-
-
-                        <div class="col-6">
 
                             <a
                                 href="/delete-room/{{ room.id }}"
-                                class="btn btn-danger w-100"
-                                onclick="return confirm('Are you sure you want to delete this room?')"
+                                class="rf-myroom-delete"
+                                data-confirm="delete"
+                                data-room-title="{{ room.title }}"
                             >
-                                <i class="bi bi-trash me-1"></i>
+
+                                <i class="bi bi-trash3"></i>
+
                                 Delete
+
                             </a>
 
                         </div>
@@ -238,7 +452,7 @@
 
                 </div>
 
-            </div>
+            </article>
 
         </div>
 
@@ -247,46 +461,515 @@
     </div>
 
 
-    {% else %}
+    <!-- No Search Results -->
 
-    <!-- Empty State -->
+    <div class="rf-myrooms-empty"
+         id="rfNoRoomResults"
+         hidden>
 
-    <div class="card border-0 shadow-sm rounded-4">
+        <div class="rf-myrooms-empty-icon">
 
-        <div class="card-body text-center py-5">
-
-            <div class="mb-3">
-
-                <i
-                    class="bi bi-house-add text-muted"
-                    style="font-size:4rem;"
-                ></i>
-
-            </div>
-
-            <h4 class="fw-bold">
-                No Rooms Listed Yet
-            </h4>
-
-            <p class="text-muted">
-                You haven't uploaded any rooms.
-                Start by adding your first property.
-            </p>
-
-            <a
-                href="/add-room"
-                class="btn btn-success"
-            >
-                <i class="bi bi-plus-circle me-1"></i>
-                Add Your First Room
-            </a>
+            <i class="bi bi-search"></i>
 
         </div>
+
+        <h3>No matching properties</h3>
+
+        <p>
+            Try a different search term or change your filters.
+        </p>
+
+        <button
+            type="button"
+            class="rf-myrooms-add"
+            id="rfClearRoomFilters"
+        >
+
+            <i class="bi bi-arrow-counterclockwise"></i>
+
+            Clear Filters
+
+        </button>
+
+    </div>
+
+
+    {% else %}
+
+
+    <!-- =====================================
+         EMPTY STATE
+    ====================================== -->
+
+    <div class="rf-myrooms-empty">
+
+        <div class="rf-myrooms-empty-icon">
+
+            <i class="bi bi-house-add"></i>
+
+        </div>
+
+        <h3>No rooms listed yet</h3>
+
+        <p>
+            Your property portfolio is currently empty.
+            Add your first property and start connecting
+            with potential tenants.
+        </p>
+
+        <a href="/add-room" class="rf-myrooms-add">
+
+            <i class="bi bi-plus-circle"></i>
+
+            Add Your First Room
+
+        </a>
 
     </div>
 
     {% endif %}
 
+</section>
+
+
+<!-- =====================================
+     CUSTOM CONFIRMATION MODAL
+====================================== -->
+
+<div
+    class="modal fade rf-myrooms-modal"
+    id="rfRoomConfirmModal"
+    tabindex="-1"
+    aria-labelledby="rfRoomModalTitle"
+    aria-hidden="true"
+>
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <button
+                type="button"
+                class="btn-close rf-room-modal-close"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+            ></button>
+
+
+            <div class="modal-body">
+
+                <div
+                    class="rf-room-modal-icon"
+                    id="rfRoomModalIcon"
+                >
+
+                    <i class="bi bi-exclamation-circle"></i>
+
+                </div>
+
+
+                <h3 id="rfRoomModalTitle">
+
+                    Confirm Action
+
+                </h3>
+
+
+                <p id="rfRoomModalMessage"></p>
+
+
+                <div class="rf-room-modal-property">
+
+                    <i class="bi bi-house-door"></i>
+
+                    <span id="rfRoomModalProperty"></span>
+
+                </div>
+
+
+                <div class="rf-room-modal-actions">
+
+                    <button
+                        type="button"
+                        class="rf-room-modal-cancel"
+                        data-bs-dismiss="modal"
+                    >
+
+                        Cancel
+
+                    </button>
+
+
+                    <a
+                        href="#"
+                        class="rf-room-modal-confirm"
+                        id="rfRoomModalConfirm"
+                    >
+
+                        Confirm
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
+
+
+<!-- =====================================
+     MY ROOMS JAVASCRIPT
+====================================== -->
+
+<script>
+
+(function () {
+
+    // =====================================
+    // PROPERTY SEARCH AND FILTERING
+    // =====================================
+
+    const searchInput =
+        document.getElementById("rfMyRoomsSearch");
+
+    const filterButtons =
+        document.querySelectorAll(".rf-myrooms-filter");
+
+    const roomItems =
+        document.querySelectorAll(".rf-myroom-item");
+
+    const visibleCount =
+        document.getElementById("rfVisibleRoomCount");
+
+    const emptyResults =
+        document.getElementById("rfNoRoomResults");
+
+    const clearFilters =
+        document.getElementById("rfClearRoomFilters");
+
+    let activeFilter = "all";
+
+
+    function filterRooms() {
+
+        const searchTerm = searchInput
+            ? searchInput.value.trim().toLowerCase()
+            : "";
+
+        let count = 0;
+
+
+        roomItems.forEach(function (room) {
+
+            const roomStatus = room.dataset.status;
+
+            const roomText =
+                room.dataset.search.toLowerCase();
+
+            const matchesSearch =
+                roomText.includes(searchTerm);
+
+            const matchesFilter =
+                activeFilter === "all" ||
+                roomStatus === activeFilter;
+
+            const visible =
+                matchesSearch && matchesFilter;
+
+            room.hidden = !visible;
+
+            if (visible) {
+                count++;
+            }
+
+        });
+
+
+        if (visibleCount) {
+
+            visibleCount.textContent =
+                count + (count === 1
+                    ? " property"
+                    : " properties");
+
+        }
+
+
+        if (emptyResults) {
+
+            emptyResults.hidden = count !== 0;
+
+        }
+
+    }
+
+
+    function setActiveFilter(filter) {
+
+        activeFilter = filter;
+
+        filterButtons.forEach(function (button) {
+
+            const active =
+                button.dataset.filter === filter;
+
+            button.classList.toggle("active", active);
+
+            button.setAttribute(
+                "aria-pressed",
+                String(active)
+            );
+
+        });
+
+        filterRooms();
+
+    }
+
+
+    if (searchInput) {
+
+        searchInput.addEventListener(
+            "input",
+            filterRooms
+        );
+
+    }
+
+
+    filterButtons.forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            setActiveFilter(this.dataset.filter);
+
+        });
+
+    });
+
+
+    if (clearFilters) {
+
+        clearFilters.addEventListener("click", function () {
+
+            searchInput.value = "";
+
+            setActiveFilter("all");
+
+        });
+
+    }
+
+
+    // =====================================
+    // CUSTOM CONFIRMATION POPUPS
+    // =====================================
+
+    const modalElement =
+        document.getElementById("rfRoomConfirmModal");
+
+    const modalTitle =
+        document.getElementById("rfRoomModalTitle");
+
+    const modalMessage =
+        document.getElementById("rfRoomModalMessage");
+
+    const modalProperty =
+        document.getElementById("rfRoomModalProperty");
+
+    const modalIcon =
+        document.getElementById("rfRoomModalIcon");
+
+    const modalConfirm =
+        document.getElementById("rfRoomModalConfirm");
+
+
+    const actions = {
+
+        delete: {
+
+            title: "Delete this property?",
+
+            message:
+                "Are you sure you want to delete this room? " +
+                "This action cannot be undone.",
+
+            button: "Delete Property",
+
+            icon: "bi-trash3",
+
+            theme: "danger"
+
+        },
+
+
+        rented: {
+
+            title: "Mark property as rented?",
+
+            message:
+                "The availability status of this property " +
+                "will be changed to Rented.",
+
+            button: "Mark as Rented",
+
+            icon: "bi-house-x",
+
+            theme: "warning"
+
+        },
+
+
+        available: {
+
+            title: "Make property available?",
+
+            message:
+                "The availability status of this property " +
+                "will be changed to Available.",
+
+            button: "Mark as Available",
+
+            icon: "bi-house-check",
+
+            theme: "success"
+
+        }
+
+    };
+
+
+    document.querySelectorAll(
+        ".rf-myrooms-page [data-confirm]"
+    ).forEach(function (link) {
+
+        link.addEventListener("click", function (event) {
+
+            event.preventDefault();
+
+            const action = actions[this.dataset.confirm];
+
+            if (!action) {
+                return;
+            }
+
+
+            // Native confirmation fallback
+
+            if (
+                typeof bootstrap === "undefined" ||
+                !bootstrap.Modal
+            ) {
+
+                if (window.confirm(action.message)) {
+
+                    window.location.href = this.href;
+
+                }
+
+                return;
+
+            }
+
+
+            modalTitle.textContent = action.title;
+
+            modalMessage.textContent = action.message;
+
+            modalProperty.textContent =
+                this.dataset.roomTitle;
+
+            modalIcon.className =
+                "rf-room-modal-icon " + action.theme;
+
+            modalIcon.innerHTML =
+                '<i class="bi ' + action.icon + '"></i>';
+
+            modalConfirm.className =
+                "rf-room-modal-confirm " + action.theme;
+
+            modalConfirm.textContent = action.button;
+
+            modalConfirm.href = this.href;
+
+            modalConfirm.removeAttribute("aria-disabled");
+
+
+            const modal =
+                bootstrap.Modal.getOrCreateInstance(
+                    modalElement
+                );
+
+            modal.show();
+
+        });
+
+    });
+
+
+    // Prevent repeated confirmation clicks
+
+    modalConfirm.addEventListener("click", function (event) {
+
+        if (this.getAttribute("aria-disabled") === "true") {
+
+            event.preventDefault();
+
+            return;
+
+        }
+
+        this.setAttribute("aria-disabled", "true");
+
+        this.textContent = "Please wait...";
+
+    });
+
+
+    // Reset confirmation button
+
+    modalElement.addEventListener(
+        "hidden.bs.modal",
+        function () {
+
+            modalConfirm.href = "#";
+
+            modalConfirm.removeAttribute("aria-disabled");
+
+        }
+    );
+
+
+    window.addEventListener("pageshow", function () {
+
+        modalConfirm.removeAttribute("aria-disabled");
+
+        if (
+            typeof bootstrap !== "undefined" &&
+            bootstrap.Modal
+        ) {
+
+            const modal =
+                bootstrap.Modal.getInstance(modalElement);
+
+            if (modal) {
+                modal.hide();
+            }
+
+        }
+
+        filterRooms();
+
+    });
+
+    filterRooms();
+
+})();
+
+</script>
 
 {% endblock %}

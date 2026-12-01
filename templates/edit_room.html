@@ -1,102 +1,181 @@
+
 {% extends "base.html" %}
+
+{% block title %}Edit Room | RoomFinder{% endblock %}
 
 {% block content %}
 
-<div class="container py-4">
+<section class="rf-add-page rf-edit-page">
+
+    <!-- Back Navigation -->
+
+    <div class="rf-add-navigation">
+
+        <a href="/my-rooms">
+            <i class="bi bi-arrow-left"></i>
+            Back to My Rooms
+        </a>
+
+        <span>
+            <i class="bi bi-pencil-square"></i>
+            Edit Listing
+        </span>
+
+    </div>
+
 
     <!-- Page Header -->
 
-    <div class="text-center mb-4">
+    <div class="rf-add-hero">
 
-        <div class="mb-3">
-            <i class="bi bi-pencil-square text-warning"
-               style="font-size: 3rem;">
-            </i>
+        <div class="rf-add-hero-content">
+
+            <span class="rf-myrooms-tag">
+                <i class="bi bi-pencil-square"></i>
+                UPDATE YOUR PROPERTY
+            </span>
+
+            <h1>Edit your <span>room.</span></h1>
+
+            <p>
+                Keep your property information accurate and
+                up to date to attract potential tenants.
+            </p>
+
         </div>
 
-        <h2 class="fw-bold">
-            Edit Room
-        </h2>
+        <div class="rf-add-decoration" aria-hidden="true">
 
-        <p class="text-muted">
-            Update your room listing details.
-        </p>
+            <i class="bi bi-pencil-square"></i>
+
+        </div>
 
     </div>
 
 
-    <!-- Edit Form -->
+    <!-- =====================================
+         EDIT ROOM FORM
+    ====================================== -->
 
-    <div class="card border-0 shadow rounded-4">
+    <form
+        method="POST"
+        enctype="multipart/form-data"
+        id="rfEditRoomForm"
+    >
 
-        <div class="card-body p-4 p-md-5">
+        <div class="rf-add-layout">
 
-            <form method="POST" enctype="multipart/form-data">
-
-                <!-- Basic Information -->
-
-                <h5 class="fw-bold mb-3">
-                    <i class="bi bi-house-door me-2"></i>
-                    Basic Information
-                </h5>
-
-                <div class="row g-3 mb-4">
-
-                    <div class="col-12">
-
-                        <label class="form-label fw-semibold">
-                            Room Title
-                        </label>
-
-                        <input
-                            type="text"
-                            class="form-control form-control-lg"
-                            name="title"
-                            value="{{ room.title }}"
-                            required>
-
-                    </div>
+            <div class="rf-add-main">
 
 
-                    <div class="col-md-6">
+                <!-- =====================================
+                     BASIC INFORMATION
+                ====================================== -->
 
-                        <label class="form-label fw-semibold">
-                            Monthly Rent
-                        </label>
+                <div class="rf-add-card" id="editBasicInformation">
 
-                        <div class="input-group input-group-lg">
+                    <div class="rf-add-card-heading">
 
-                            <span class="input-group-text">₹</span>
+                        <div class="rf-add-section-icon">
 
-                            <input
-                                type="number"
-                                class="form-control"
-                                name="rent"
-                                value="{{ room.rent }}"
-                                min="0"
-                                required>
+                            <i class="bi bi-house-door"></i>
 
                         </div>
 
+                        <div>
+
+                            <h2>Basic Information</h2>
+
+                            <p>Update your property details and pricing.</p>
+
+                        </div>
+
+                        <span class="rf-add-step">01</span>
+
                     </div>
 
 
-                    <div class="col-md-6">
+                    <div class="row g-4">
 
-                        <label class="form-label fw-semibold">
-                            Security Deposit
-                        </label>
+                        <!-- Room Title -->
 
-                        <div class="input-group input-group-lg">
+                        <div class="col-12">
 
-                            <span class="input-group-text">₹</span>
+                            <label for="editRoomTitle">
+                                Room Title <span>*</span>
+                            </label>
 
-                            <input
-                                type="number"
-                                class="form-control"
-                                name="deposit"
-                                value="{{ room.deposit }}"
-                                min="0">
+                            <div class="rf-add-input">
+
+                                <i class="bi bi-house"></i>
+
+                                <input
+                                    type="text"
+                                    id="editRoomTitle"
+                                    name="title"
+                                    value="{{ room.title }}"
+                                    placeholder="Enter property title"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Monthly Rent -->
+
+                        <div class="col-md-6">
+
+                            <label for="editRoomRent">
+                                Monthly Rent <span>*</span>
+                            </label>
+
+                            <div class="rf-add-input">
+
+                                <i class="bi bi-currency-rupee"></i>
+
+                                <input
+                                    type="number"
+                                    id="editRoomRent"
+                                    name="rent"
+                                    value="{{ room.rent }}"
+                                    placeholder="Enter monthly rent"
+                                    min="0"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Security Deposit -->
+
+                        <div class="col-md-6">
+
+                            <label for="editRoomDeposit">
+                                Security Deposit
+                            </label>
+
+                            <div class="rf-add-input">
+
+                                <i class="bi bi-currency-rupee"></i>
+
+                                <input
+                                    type="number"
+                                    id="editRoomDeposit"
+                                    name="deposit"
+                                    value="{{ room.deposit if room.deposit is not none else '' }}"
+                                    placeholder="Enter security deposit"
+                                    min="0"
+                                >
+
+                            </div>
+
+                            <small class="rf-add-help">
+                                Optional refundable deposit.
+                            </small>
 
                         </div>
 
@@ -105,127 +184,963 @@
                 </div>
 
 
-                <hr class="my-4">
+                <!-- =====================================
+                     PROPERTY LOCATION
+                ====================================== -->
 
+                <div class="rf-add-card" id="editLocationInformation">
 
-                <!-- Location -->
+                    <div class="rf-add-card-heading">
 
-                <h5 class="fw-bold mb-3">
-                    <i class="bi bi-geo-alt me-2"></i>
-                    Location
-                </h5>
+                        <div class="rf-add-section-icon">
 
-                <div class="row g-3 mb-4">
+                            <i class="bi bi-geo-alt"></i>
 
-                    <div class="col-md-6">
+                        </div>
 
-                        <label class="form-label fw-semibold">
-                            City
-                        </label>
+                        <div>
 
-                        <input
-                            type="text"
-                            class="form-control form-control-lg"
-                            name="city"
-                            value="{{ room.city }}"
-                            required>
+                            <h2>Property Location</h2>
+
+                            <p>Keep your property address accurate.</p>
+
+                        </div>
+
+                        <span class="rf-add-step">02</span>
 
                     </div>
 
 
-                    <div class="col-12">
+                    <div class="row g-4">
 
-                        <label class="form-label fw-semibold">
-                            Address
-                        </label>
+                        <!-- City -->
 
-                        <textarea
-                            class="form-control"
-                            name="address"
-                            rows="3"
-                            required>{{ room.address }}</textarea>
+                        <div class="col-12">
+
+                            <label for="editRoomCity">
+                                City <span>*</span>
+                            </label>
+
+                            <div class="rf-add-input">
+
+                                <i class="bi bi-buildings"></i>
+
+                                <input
+                                    type="text"
+                                    id="editRoomCity"
+                                    name="city"
+                                    value="{{ room.city }}"
+                                    placeholder="Enter city"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Address -->
+
+                        <div class="col-12">
+
+                            <label for="editRoomAddress">
+                                Full Address <span>*</span>
+                            </label>
+
+                            <textarea
+                                id="editRoomAddress"
+                                name="address"
+                                class="rf-add-textarea"
+                                rows="4"
+                                placeholder="Enter complete property address"
+                                required
+                            >{{ room.address }}</textarea>
+
+                        </div>
 
                     </div>
 
                 </div>
 
 
-                <hr class="my-4">
+                <!-- =====================================
+                     PROPERTY DESCRIPTION
+                ====================================== -->
+
+                <div class="rf-add-card" id="editDescriptionInformation">
+
+                    <div class="rf-add-card-heading">
+
+                        <div class="rf-add-section-icon">
+
+                            <i class="bi bi-card-text"></i>
+
+                        </div>
+
+                        <div>
+
+                            <h2>Property Description</h2>
+
+                            <p>Tell tenants more about your property.</p>
+
+                        </div>
+
+                        <span class="rf-add-step">03</span>
+
+                    </div>
 
 
-                <!-- Description -->
-
-                <h5 class="fw-bold mb-3">
-                    <i class="bi bi-card-text me-2"></i>
-                    Description
-                </h5>
-
-                <div class="mb-4">
+                    <label for="editRoomDescription">
+                        About Your Property
+                    </label>
 
                     <textarea
-                        class="form-control"
+                        id="editRoomDescription"
                         name="description"
-                        rows="5"
-                        placeholder="Describe the room...">{{ room.description }}</textarea>
+                        class="rf-add-textarea"
+                        rows="6"
+                        placeholder="Describe your property, nearby facilities and other important details..."
+                    >{{ room.description or '' }}</textarea>
+
+
+                    <div class="rf-description-footer">
+
+                        <small>
+                            A detailed description helps tenants understand your property.
+                        </small>
+
+                        <small id="rfEditDescriptionCount">
+                            0 characters
+                        </small>
+
+                    </div>
 
                 </div>
 
-<hr class="my-4">
 
-<h5 class="fw-bold mb-3">
-    <i class="bi bi-image me-2"></i>
-    Update Room Images
-</h5>
+                <!-- =====================================
+                     UPDATE PROPERTY IMAGES
+                ====================================== -->
 
-<div class="mb-4">
+                <div class="rf-add-card" id="editImageInformation">
 
-    <label class="form-label fw-semibold">
-        Upload New Images (Optional)
-    </label>
+                    <div class="rf-add-card-heading">
 
-    <input
-        type="file"
-        class="form-control"
-        name="images"
-        multiple
-        accept=".jpg,.jpeg,.png,.webp">
+                        <div class="rf-add-section-icon">
 
-    <small class="text-muted">
-        Leave empty if you don't want to change images.
-    </small>
+                            <i class="bi bi-images"></i>
 
-</div>
-                <!-- Buttons -->
+                        </div>
 
-                <div class="d-flex flex-wrap gap-2">
+                        <div>
 
-                    <button
-                        type="submit"
-                        class="btn btn-success btn-lg px-4">
+                            <h2>Update Property Images</h2>
 
-                        <i class="bi bi-check-circle me-2"></i>
-                        Update Room
+                            <p>Upload new photographs of your property.</p>
 
-                    </button>
+                        </div>
+
+                        <span class="rf-add-step">04</span>
+
+                    </div>
 
 
-                    <a
-                        href="/my-rooms"
-                        class="btn btn-outline-secondary btn-lg px-4">
+                    <!-- Existing Image Information -->
 
-                        <i class="bi bi-x-circle me-2"></i>
-                        Cancel
+                    <div class="rf-edit-image-notice">
 
-                    </a>
+                        <div class="rf-edit-notice-icon">
+
+                            <i class="bi bi-shield-check"></i>
+
+                        </div>
+
+                        <div>
+
+                            <h4>Keep your existing images</h4>
+
+                            <p>
+                                Leave the image upload section empty
+                                if you do not want to change your
+                                current property images.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Hidden File Input -->
+
+                    <input
+                        type="file"
+                        name="images"
+                        id="rfEditRoomImages"
+                        accept=".jpg,.jpeg,.png,.webp"
+                        multiple
+                        hidden
+                    >
+
+
+                    <!-- Drag and Drop Area -->
+
+                    <div
+                        class="rf-upload-area"
+                        id="rfEditUploadArea"
+                        tabindex="0"
+                        role="button"
+                        aria-label="Choose or drop new property images"
+                    >
+
+                        <div class="rf-upload-icon">
+
+                            <i class="bi bi-cloud-arrow-up"></i>
+
+                        </div>
+
+                        <h3>Drag & drop new property images</h3>
+
+                        <p>
+                            or click to browse files from your device
+                        </p>
+
+                        <button
+                            type="button"
+                            class="rf-upload-button"
+                            id="rfEditChooseImages"
+                        >
+
+                            <i class="bi bi-folder2-open"></i>
+
+                            Choose Images
+
+                        </button>
+
+                        <small>
+                            JPG, JPEG, PNG and WEBP supported
+                        </small>
+
+                    </div>
+
+
+                    <!-- Image Counter -->
+
+                    <div class="rf-image-counter">
+
+                        <span id="rfEditImageCount">
+
+                            No new images selected
+
+                        </span>
+
+                        <button
+                            type="button"
+                            class="rf-clear-images"
+                            id="rfEditClearImages"
+                            hidden
+                        >
+
+                            <i class="bi bi-trash3"></i>
+
+                            Clear All
+
+                        </button>
+
+                    </div>
+
+
+                    <!-- Upload Validation Message -->
+
+                    <p
+                        class="rf-upload-message"
+                        id="rfEditUploadMessage"
+                        role="status"
+                    ></p>
+
+
+                    <!-- New Image Preview Grid -->
+
+                    <div
+                        class="rf-image-preview-grid"
+                        id="rfEditImagePreview"
+                    ></div>
+
+
+                    <!-- Image Upload Tips -->
+
+                    <div class="rf-add-info">
+
+                        <i class="bi bi-info-circle"></i>
+
+                        <span>
+                            Upload clear and recent photographs
+                            that accurately represent your property.
+                            New images will be submitted when you
+                            save your changes.
+                        </span>
+
+                    </div>
 
                 </div>
 
-            </form>
+
+                <!-- =====================================
+                     SAVE CHANGES
+                ====================================== -->
+
+                <div class="rf-add-submit-card">
+
+                    <div>
+
+                        <h3>Ready to save your changes?</h3>
+
+                        <p>
+                            Review your updated property information.
+                        </p>
+
+                    </div>
+
+
+                    <div class="rf-add-submit-actions">
+
+                        <a
+                            href="/my-rooms"
+                            class="rf-add-cancel"
+                        >
+
+                            <i class="bi bi-x-circle"></i>
+
+                            Cancel
+
+                        </a>
+
+
+                        <button
+                            type="submit"
+                            class="rf-add-submit"
+                            id="rfEditSaveButton"
+                        >
+
+                            <span id="rfEditSaveText">
+
+                                <i class="bi bi-check-circle"></i>
+
+                                Save Changes
+
+                            </span>
+
+                            <span
+                                class="spinner-border spinner-border-sm d-none"
+                                id="rfEditSaveSpinner"
+                                aria-hidden="true"
+                            ></span>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =====================================
+                 RIGHT SIDEBAR
+            ====================================== -->
+
+            <aside class="rf-add-sidebar">
+
+
+                <!-- Current Property -->
+
+                <div class="rf-add-sidebar-card">
+
+                    <div class="rf-add-section-icon">
+
+                        <i class="bi bi-house-door"></i>
+
+                    </div>
+
+                    <h3>Editing Property</h3>
+
+                    <div class="rf-edit-property-summary">
+
+                        <h4>{{ room.title }}</h4>
+
+                        <p>
+
+                            <i class="bi bi-geo-alt"></i>
+
+                            {{ room.city }}
+
+                        </p>
+
+                        <div class="rf-edit-property-rent">
+
+                            ₹{{ room.rent }}
+
+                            <span>/ month</span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Section Navigation -->
+
+                <div class="rf-add-sidebar-card">
+
+                    <div class="rf-add-section-icon">
+
+                        <i class="bi bi-list-check"></i>
+
+                    </div>
+
+                    <h3>Edit Overview</h3>
+
+                    <p>
+                        Navigate between property sections.
+                    </p>
+
+
+                    <nav class="rf-add-section-links">
+
+                        <a href="#editBasicInformation">
+
+                            <span>01</span>
+
+                            Basic Information
+
+                            <i class="bi bi-chevron-right"></i>
+
+                        </a>
+
+                        <a href="#editLocationInformation">
+
+                            <span>02</span>
+
+                            Property Location
+
+                            <i class="bi bi-chevron-right"></i>
+
+                        </a>
+
+                        <a href="#editDescriptionInformation">
+
+                            <span>03</span>
+
+                            Description
+
+                            <i class="bi bi-chevron-right"></i>
+
+                        </a>
+
+                        <a href="#editImageInformation">
+
+                            <span>04</span>
+
+                            Property Images
+
+                            <i class="bi bi-chevron-right"></i>
+
+                        </a>
+
+                    </nav>
+
+
+                    <div class="rf-add-required-note">
+
+                        <span>*</span>
+
+                        Indicates a required field.
+
+                    </div>
+
+                </div>
+
+
+                <!-- Editing Tips -->
+
+                <div class="rf-add-sidebar-tips">
+
+                    <div class="rf-add-tips-icon">
+
+                        <i class="bi bi-lightbulb"></i>
+
+                    </div>
+
+                    <h3>Property update tips</h3>
+
+                    <ul>
+
+                        <li>
+
+                            <i class="bi bi-check-circle"></i>
+
+                            Keep rental prices up to date.
+
+                        </li>
+
+                        <li>
+
+                            <i class="bi bi-check-circle"></i>
+
+                            Verify your property address.
+
+                        </li>
+
+                        <li>
+
+                            <i class="bi bi-check-circle"></i>
+
+                            Use recent property photographs.
+
+                        </li>
+
+                        <li>
+
+                            <i class="bi bi-check-circle"></i>
+
+                            Provide an accurate description.
+
+                        </li>
+
+                        <li>
+
+                            <i class="bi bi-check-circle"></i>
+
+                            Review changes before saving.
+
+                        </li>
+
+                    </ul>
+
+                </div>
+
+            </aside>
 
         </div>
 
-    </div>
+    </form>
 
-</div>
+</section>
+
+
+<!-- =====================================
+     EDIT ROOM JAVASCRIPT
+====================================== -->
+
+<script>
+
+(function () {
+
+    const editForm =
+        document.getElementById("rfEditRoomForm");
+
+
+    // =====================================
+    // DESCRIPTION CHARACTER COUNTER
+    // =====================================
+
+    const descriptionInput =
+        document.getElementById("editRoomDescription");
+
+    const descriptionCount =
+        document.getElementById("rfEditDescriptionCount");
+
+
+    function updateDescriptionCount() {
+
+        descriptionCount.textContent =
+            descriptionInput.value.length + " characters";
+
+    }
+
+
+    descriptionInput.addEventListener(
+        "input",
+        updateDescriptionCount
+    );
+
+    updateDescriptionCount();
+
+
+    // =====================================
+    // IMAGE UPLOAD ELEMENTS
+    // =====================================
+
+    const imageInput =
+        document.getElementById("rfEditRoomImages");
+
+    const uploadArea =
+        document.getElementById("rfEditUploadArea");
+
+    const chooseButton =
+        document.getElementById("rfEditChooseImages");
+
+    const imagePreview =
+        document.getElementById("rfEditImagePreview");
+
+    const imageCount =
+        document.getElementById("rfEditImageCount");
+
+    const clearImages =
+        document.getElementById("rfEditClearImages");
+
+    const uploadMessage =
+        document.getElementById("rfEditUploadMessage");
+
+
+    let selectedImages = [];
+
+    let previewUrls = [];
+
+
+    // =====================================
+    // OPEN FILE PICKER
+    // =====================================
+
+    chooseButton.addEventListener("click", function (event) {
+
+        event.stopPropagation();
+
+        imageInput.click();
+
+    });
+
+
+    uploadArea.addEventListener("click", function () {
+
+        imageInput.click();
+
+    });
+
+
+    uploadArea.addEventListener("keydown", function (event) {
+
+        if (
+            event.target === uploadArea &&
+            (event.key === "Enter" || event.key === " ")
+        ) {
+
+            event.preventDefault();
+
+            imageInput.click();
+
+        }
+
+    });
+
+
+    // =====================================
+    // ADD NEW IMAGES
+    // =====================================
+
+    imageInput.addEventListener("change", function () {
+
+        addImages(Array.from(this.files));
+
+    });
+
+
+    function addImages(files) {
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        let rejected = 0;
+
+
+        files.forEach(function (file) {
+
+            if (!allowedTypes.includes(file.type)) {
+
+                rejected++;
+
+                return;
+
+            }
+
+
+            const duplicate = selectedImages.some(function (existing) {
+
+                return (
+                    existing.name === file.name &&
+                    existing.size === file.size &&
+                    existing.lastModified === file.lastModified
+                );
+
+            });
+
+
+            if (!duplicate) {
+
+                selectedImages.push(file);
+
+            }
+
+        });
+
+
+        uploadMessage.textContent = rejected
+            ? "Only JPG, JPEG, PNG and WEBP images are allowed."
+            : "";
+
+
+        updateImageInput();
+
+        renderImagePreviews();
+
+    }
+
+
+    // =====================================
+    // SYNCHRONIZE FILE INPUT
+    // =====================================
+
+    function updateImageInput() {
+
+        const transfer = new DataTransfer();
+
+
+        selectedImages.forEach(function (file) {
+
+            transfer.items.add(file);
+
+        });
+
+
+        imageInput.files = transfer.files;
+
+    }
+
+
+    // =====================================
+    // DRAG AND DROP
+    // =====================================
+
+    ["dragenter", "dragover"].forEach(function (eventName) {
+
+        uploadArea.addEventListener(eventName, function (event) {
+
+            event.preventDefault();
+
+            uploadArea.classList.add("rf-upload-active");
+
+        });
+
+    });
+
+
+    uploadArea.addEventListener("dragleave", function (event) {
+
+        if (!uploadArea.contains(event.relatedTarget)) {
+
+            uploadArea.classList.remove("rf-upload-active");
+
+        }
+
+    });
+
+
+    uploadArea.addEventListener("drop", function (event) {
+
+        event.preventDefault();
+
+        uploadArea.classList.remove("rf-upload-active");
+
+        addImages(Array.from(event.dataTransfer.files));
+
+    });
+
+
+    // =====================================
+    // RENDER IMAGE PREVIEWS
+    // =====================================
+
+    function renderImagePreviews() {
+
+        previewUrls.forEach(function (url) {
+
+            URL.revokeObjectURL(url);
+
+        });
+
+
+        previewUrls = [];
+
+        imagePreview.replaceChildren();
+
+
+        selectedImages.forEach(function (file, index) {
+
+            const card = document.createElement("div");
+
+            card.className = "rf-image-preview-card";
+
+
+            // Image Preview
+
+            const image = document.createElement("img");
+
+            const previewUrl = URL.createObjectURL(file);
+
+            previewUrls.push(previewUrl);
+
+            image.src = previewUrl;
+
+            image.alt = file.name;
+
+
+            // Remove Image Button
+
+            const removeButton = document.createElement("button");
+
+            removeButton.type = "button";
+
+            removeButton.className = "rf-image-remove";
+
+            removeButton.setAttribute(
+                "aria-label",
+                "Remove " + file.name
+            );
+
+            removeButton.innerHTML =
+                '<i class="bi bi-x-lg"></i>';
+
+
+            removeButton.addEventListener("click", function () {
+
+                selectedImages.splice(index, 1);
+
+                updateImageInput();
+
+                renderImagePreviews();
+
+            });
+
+
+            // File Name
+
+            const fileName = document.createElement("div");
+
+            fileName.className = "rf-image-file-name";
+
+            fileName.textContent = file.name;
+
+            fileName.title = file.name;
+
+
+            // New Image Label
+
+            const newBadge = document.createElement("span");
+
+            newBadge.className = "rf-edit-new-image";
+
+            newBadge.textContent = "NEW";
+
+
+            card.appendChild(image);
+
+            card.appendChild(removeButton);
+
+            card.appendChild(newBadge);
+
+            card.appendChild(fileName);
+
+
+            imagePreview.appendChild(card);
+
+        });
+
+
+        const count = selectedImages.length;
+
+
+        imageCount.textContent = count === 0
+            ? "No new images selected"
+            : count + (
+                count === 1
+                ? " new image selected"
+                : " new images selected"
+            );
+
+
+        clearImages.hidden = count === 0;
+
+    }
+
+
+    // =====================================
+    // CLEAR ALL NEW IMAGES
+    // =====================================
+
+    clearImages.addEventListener("click", function () {
+
+        selectedImages = [];
+
+        uploadMessage.textContent = "";
+
+        updateImageInput();
+
+        renderImagePreviews();
+
+    });
+
+
+    // =====================================
+    // SAVE CHANGES LOADING ANIMATION
+    // =====================================
+
+    const saveButton =
+        document.getElementById("rfEditSaveButton");
+
+    const saveText =
+        document.getElementById("rfEditSaveText");
+
+    const saveSpinner =
+        document.getElementById("rfEditSaveSpinner");
+
+
+    editForm.addEventListener("submit", function () {
+
+        saveButton.disabled = true;
+
+        saveText.textContent = "Saving Changes...";
+
+        saveSpinner.classList.remove("d-none");
+
+    });
+
+
+    // =====================================
+    // RESTORE BUTTON WHEN RETURNING
+    // =====================================
+
+    window.addEventListener("pageshow", function () {
+
+        saveButton.disabled = false;
+
+        saveText.innerHTML =
+            '<i class="bi bi-check-circle"></i> Save Changes';
+
+        saveSpinner.classList.add("d-none");
+
+        updateDescriptionCount();
+
+        selectedImages = Array.from(imageInput.files);
+
+        renderImagePreviews();
+
+    });
+
+})();
+
+</script>
 
 {% endblock %}

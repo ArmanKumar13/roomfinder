@@ -1,114 +1,324 @@
+
 {% extends "base.html" %}
+
+{% block title %}Manage Users | RoomFinder{% endblock %}
 
 {% block content %}
 
-<div class="container mt-4">
+<section class="rf-admin-page">
 
-    <h2>Manage Users</h2>
+    <!-- Back Navigation -->
 
-    <hr>
+    <div class="rf-profile-navigation">
 
-    <a href="/admin" class="btn btn-secondary mb-3">
-        ← Back to Admin Dashboard
-    </a>
+        <a href="/admin">
+            <i class="bi bi-arrow-left"></i>
+            Back to Admin Dashboard
+        </a>
 
-    {% if users %}
+    </div>
 
-    <div class="table-responsive">
 
-        <table class="table table-bordered table-hover shadow">
+    <!-- Page Header -->
 
-            <thead class="table-dark">
+    <div class="rf-admin-hero">
 
-                <tr>
-                    <th>ID</th>
-                    <th>Full Name</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                    <th>Role</th>
-                    <th>Action</th>
-                </tr>
+        <h1>Manage <span>Users.</span></h1>
 
-            </thead>
+        <p>
+            View and manage registered RoomFinder users.
+        </p>
 
-            <tbody>
+        <div class="rf-admin-decoration" aria-hidden="true">
 
-                {% for user in users %}
+            <i class="bi bi-people"></i>
 
-                <tr>
+        </div>
 
-                    <td>{{ user.id }}</td>
+    </div>
 
-                    <td>{{ user.fullname }}</td>
 
-                    <td>{{ user.email }}</td>
+    <!-- Users Table -->
 
-                    <td>{{ user.phone }}</td>
+    <div class="rf-admin-card">
 
-                    <td>
+        <div class="rf-admin-table-header">
 
-                        {% if user.role == "admin" %}
+            <div>
 
-                            <span class="badge bg-danger">
+                <h2>All Users</h2>
+
+                <p id="rfAdminUserCount">
+                    {{ users|length if users else 0 }} total users
+                </p>
+
+            </div>
+
+
+            {% if users %}
+
+            <div class="rf-admin-search">
+
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="search"
+                    id="rfAdminUserSearch"
+                    placeholder="Search users by name, email or role..."
+                    aria-label="Search users"
+                    autocomplete="off"
+                >
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+
+        {% if users %}
+
+        <div class="table-responsive">
+
+            <table class="rf-admin-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Role</th>
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for user in users %}
+
+                    <tr class="rf-admin-user-row">
+
+                        <!-- User ID -->
+
+                        <td class="rf-admin-id">
+                            #{{ user.id }}
+                        </td>
+
+
+                        <!-- Full Name -->
+
+                        <td class="rf-admin-user-name">
+                            {{ user.fullname }}
+                        </td>
+
+
+                        <!-- Email -->
+
+                        <td class="rf-admin-user-email">
+                            {{ user.email }}
+                        </td>
+
+
+                        <!-- Phone -->
+
+                        <td class="rf-admin-user-phone">
+                            {{ user.phone }}
+                        </td>
+
+
+                        <!-- User Role -->
+
+                        <td>
+
+                            {% if user.role == "admin" %}
+
+                            <span class="rf-admin-status admin">
+
+                                <i class="bi bi-shield-check"></i>
+
                                 Admin
+
                             </span>
 
-                        {% elif user.role == "owner" %}
+                            {% elif user.role == "owner" %}
 
-                            <span class="badge bg-primary">
+                            <span class="rf-admin-status owner">
+
+                                <i class="bi bi-house-door"></i>
+
                                 Owner
+
                             </span>
 
-                        {% else %}
+                            {% else %}
 
-                            <span class="badge bg-success">
+                            <span class="rf-admin-status tenant">
+
+                                <i class="bi bi-person"></i>
+
                                 Tenant
+
                             </span>
 
-                        {% endif %}
+                            {% endif %}
 
-                    </td>
+                        </td>
 
-                    <td>
 
-                        {% if user.id != session["user_id"] %}
+                        <!-- Action -->
 
-                        <a
-                            href="/admin/delete-user/{{ user.id }}"
-                            class="btn btn-danger btn-sm"
-                            onclick="return confirm('Are you sure you want to delete this user?')"
-                        >
-                            Delete
-                        </a>
+                        <td>
 
-                        {% else %}
+                            {% if user.id != session["user_id"] %}
 
-                        <span class="text-muted">
-                            Current Admin
-                        </span>
+                            <a
+                                href="/admin/delete-user/{{ user.id }}"
+                                class="rf-admin-delete"
+                                aria-label="Delete {{ user.fullname }}"
+                                onclick="return confirm('Are you sure you want to delete this user?')"
+                            >
 
-                        {% endif %}
+                                <i class="bi bi-trash3"></i>
 
-                    </td>
+                                Delete
 
-                </tr>
+                            </a>
 
-                {% endfor %}
+                            {% else %}
 
-            </tbody>
+                            <span class="rf-current-admin">
 
-        </table>
+                                <i class="bi bi-shield-check"></i>
+
+                                Current Admin
+
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- No Search Results -->
+
+        <div
+            class="rf-admin-empty"
+            id="rfAdminNoUserResults"
+            hidden
+        >
+
+            <i class="bi bi-search"></i>
+
+            <h3>No matching users</h3>
+
+            <p>Try searching with a different keyword.</p>
+
+        </div>
+
+
+        {% else %}
+
+        <!-- Empty State -->
+
+        <div class="rf-admin-empty">
+
+            <i class="bi bi-people"></i>
+
+            <h3>No users found</h3>
+
+            <p>There are currently no registered users.</p>
+
+        </div>
+
+        {% endif %}
 
     </div>
 
-    {% else %}
+</section>
 
-    <div class="alert alert-info">
-        No users found.
-    </div>
 
-    {% endif %}
+<!-- User Search JavaScript -->
 
-</div>
+{% if users %}
+
+<script>
+
+(function () {
+
+    const searchInput =
+        document.getElementById("rfAdminUserSearch");
+
+    const rows =
+        document.querySelectorAll(".rf-admin-user-row");
+
+    const userCount =
+        document.getElementById("rfAdminUserCount");
+
+    const noResults =
+        document.getElementById("rfAdminNoUserResults");
+
+
+    function filterUsers() {
+
+        const search = searchInput.value
+            .trim()
+            .toLowerCase();
+
+        let visible = 0;
+
+
+        rows.forEach(function (row) {
+
+            const text = Array.from(row.cells)
+                .slice(0, 5)
+                .map(cell => cell.textContent)
+                .join(" ")
+                .toLowerCase();
+
+            const match = text.includes(search);
+
+            row.hidden = !match;
+
+            if (match) {
+                visible++;
+            }
+
+        });
+
+
+        userCount.textContent = search
+            ? visible + " of " + rows.length + " users"
+            : rows.length + " total users";
+
+        noResults.hidden = visible !== 0;
+
+    }
+
+
+    searchInput.addEventListener("input", filterUsers);
+
+    window.addEventListener("pageshow", filterUsers);
+
+})();
+
+</script>
+
+{% endif %}
 
 {% endblock %}

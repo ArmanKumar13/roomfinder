@@ -1,201 +1,573 @@
+
 {% extends "base.html" %}
+
+{% block title %}My Profile | RoomFinder{% endblock %}
 
 {% block content %}
 
-<div class="container py-4">
+{% set name_parts = (user.fullname or 'User').split() %}
+{% set initials = (
+    name_parts[0][0] ~ name_parts[-1][0]
+    if name_parts|length > 1
+    else name_parts[0][:2] if name_parts else 'U'
+)|upper %}
 
-    <div class="row justify-content-center">
+<section class="rf-profile-page">
 
-        <div class="col-md-8 col-lg-7">
+    <!-- Back Navigation -->
 
-            <!-- Profile Header -->
+    <div class="rf-profile-navigation">
 
-            <div class="text-center mb-4">
+        {% if session.role == "owner" %}
 
-                <div class="mb-3">
-                    <div
-                        class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center shadow"
-                        style="width:80px;height:80px;"
-                    >
-                        <i class="bi bi-person-fill" style="font-size:2.5rem;"></i>
-                    </div>
+        <a href="{{ url_for('owner') }}">
+
+        {% elif session.role == "tenant" %}
+
+        <a href="{{ url_for('tenant_dashboard') }}">
+
+        {% elif session.role == "admin" %}
+
+        <a href="{{ url_for('admin') }}">
+
+        {% else %}
+
+        <a href="/">
+
+        {% endif %}
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to Dashboard
+
+        </a>
+
+        <span>
+            <i class="bi bi-person-circle"></i>
+            My Account
+        </span>
+
+    </div>
+
+
+    <!-- =====================================
+         PROFILE HERO
+    ====================================== -->
+
+    <div class="rf-profile-hero">
+
+        <div class="rf-profile-hero-content">
+
+            <span class="rf-profile-tag">
+
+                <i class="bi bi-person-circle"></i>
+
+                YOUR PERSONAL SPACE
+
+            </span>
+
+            <h1>My <span>profile.</span></h1>
+
+            <p>
+                View and manage your personal information
+                and account settings.
+            </p>
+
+
+            <div class="rf-profile-hero-divider"></div>
+
+
+            <!-- User Profile Summary -->
+
+            <div class="rf-profile-user">
+
+                <!-- Initials Avatar -->
+
+                <div class="rf-profile-avatar">
+
+                    {{ initials }}
+
                 </div>
 
-                <h2 class="fw-bold mb-1">
-                    My Profile
-                </h2>
 
-                <p class="text-muted">
-                    View and manage your RoomFinder account.
-                </p>
+                <!-- User Information -->
+
+                <div class="rf-profile-user-info">
+
+                    <h2>{{ user.fullname }}</h2>
+
+                    <p>{{ user.email }}</p>
+
+
+                    {% if user.role == "owner" %}
+
+                    <span class="rf-profile-role owner">
+
+                        <i class="bi bi-house-gear"></i>
+
+                        Owner Account
+
+                    </span>
+
+                    {% elif user.role == "admin" %}
+
+                    <span class="rf-profile-role admin">
+
+                        <i class="bi bi-shield-check"></i>
+
+                        Administrator
+
+                    </span>
+
+                    {% else %}
+
+                    <span class="rf-profile-role tenant">
+
+                        <i class="bi bi-person"></i>
+
+                        {{ user.role|capitalize }} Account
+
+                    </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="rf-profile-decoration"
+             aria-hidden="true">
+
+            <i class="bi bi-person-circle"></i>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         PROFILE CONTENT
+    ====================================== -->
+
+    <div class="rf-profile-layout">
+
+
+        <!-- PERSONAL INFORMATION -->
+
+        <div class="rf-profile-card">
+
+            <div class="rf-profile-information">
+
+
+                <!-- Full Name -->
+
+                <div class="rf-profile-field">
+
+                    <div class="rf-profile-field-icon">
+
+                        <i class="bi bi-person"></i>
+
+                    </div>
+
+                    <div class="rf-profile-field-content">
+
+                        <span>Full Name</span>
+
+                        <strong>{{ user.fullname }}</strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Email Address -->
+
+                <div class="rf-profile-field">
+
+                    <div class="rf-profile-field-icon">
+
+                        <i class="bi bi-envelope"></i>
+
+                    </div>
+
+                    <div class="rf-profile-field-content">
+
+                        <span>Email Address</span>
+
+                        <strong>{{ user.email }}</strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Phone Number -->
+
+                <div class="rf-profile-field">
+
+                    <div class="rf-profile-field-icon">
+
+                        <i class="bi bi-telephone"></i>
+
+                    </div>
+
+                    <div class="rf-profile-field-content">
+
+                        <span>Phone Number</span>
+
+                        <strong>
+                            {{ user.phone or 'Not provided' }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Account Type -->
+
+                <div class="rf-profile-field">
+
+                    <div class="rf-profile-field-icon">
+
+                        <i class="bi bi-person-badge"></i>
+
+                    </div>
+
+                    <div class="rf-profile-field-content">
+
+                        <span>Account Type</span>
+
+                        <strong>
+                            {{ user.role|capitalize }}
+                        </strong>
+
+                    </div>
+
+                </div>
 
             </div>
 
 
-            <!-- Profile Card -->
+            <!-- Edit Profile Button -->
 
-            <div class="card border-0 shadow rounded-4 overflow-hidden">
+            <a href="/edit-profile"
+               class="rf-profile-edit-button">
 
-                <div class="card-header bg-primary text-white p-4">
+                <i class="bi bi-pencil-square"></i>
 
-                    <div class="d-flex align-items-center">
+                Edit Profile
 
-                        <div>
-                            <h4 class="mb-1">
-                                {{ user.fullname }}
-                            </h4>
+                <i class="bi bi-arrow-right"></i>
 
-                            <span class="badge bg-light text-primary">
-                                {{ user.role|capitalize }}
-                            </span>
-                        </div>
+            </a>
+
+        </div>
+
+
+        <!-- =====================================
+             RIGHT SIDE ACCOUNT MANAGEMENT
+        ====================================== -->
+
+        <aside class="rf-profile-sidebar">
+
+
+            <!-- Account Management Card -->
+
+            <div class="rf-profile-card">
+
+                <div class="rf-profile-card-heading">
+
+                    <div class="rf-profile-heading-icon">
+
+                        <i class="bi bi-gear"></i>
+
+                    </div>
+
+                    <div>
+
+                        <h2>Account Management</h2>
+
+                        <p>Manage your account settings.</p>
 
                     </div>
 
                 </div>
 
 
-                <div class="card-body p-4 p-md-5">
+                <div class="rf-profile-menu">
 
-                    <!-- Full Name -->
 
-                    <div class="d-flex align-items-center border-bottom pb-3 mb-3">
+                    <!-- Edit Profile -->
 
-                        <div class="me-3 text-primary fs-4">
-                            <i class="bi bi-person"></i>
+                    <a href="/edit-profile"
+                       class="rf-profile-menu-item">
+
+                        <div class="rf-profile-menu-icon blue">
+
+                            <i class="bi bi-pencil-square"></i>
+
                         </div>
 
-                        <div>
-                            <small class="text-muted d-block">
-                                Full Name
-                            </small>
+                        <div class="rf-profile-menu-content">
 
-                            <strong>
-                                {{ user.fullname }}
-                            </strong>
+                            <h3>Edit Profile</h3>
+
+                            <p>
+                                Update your personal information.
+                            </p>
+
                         </div>
 
-                    </div>
+                        <i class="bi bi-chevron-right
+                                  rf-profile-menu-arrow"></i>
+
+                    </a>
 
 
-                    <!-- Email -->
+                    <!-- Change Password -->
 
-                    <div class="d-flex align-items-center border-bottom pb-3 mb-3">
+                    <a href="/change-password"
+                       class="rf-profile-menu-item">
 
-                        <div class="me-3 text-primary fs-4">
-                            <i class="bi bi-envelope"></i>
+                        <div class="rf-profile-menu-icon green">
+
+                            <i class="bi bi-shield-lock"></i>
+
                         </div>
 
-                        <div>
-                            <small class="text-muted d-block">
-                                Email Address
-                            </small>
+                        <div class="rf-profile-menu-content">
 
-                            <strong>
-                                {{ user.email }}
-                            </strong>
+                            <h3>Change Password</h3>
+
+                            <p>
+                                Manage your account password.
+                            </p>
+
                         </div>
 
-                    </div>
+                        <i class="bi bi-chevron-right
+                                  rf-profile-menu-arrow"></i>
+
+                    </a>
 
 
-                    <!-- Phone -->
+                    <!-- Role-Based Quick Link -->
 
-                    <div class="d-flex align-items-center border-bottom pb-3 mb-3">
+                    {% if session.role == "owner" %}
 
-                        <div class="me-3 text-primary fs-4">
-                            <i class="bi bi-telephone"></i>
+                    <a href="/my-rooms"
+                       class="rf-profile-menu-item">
+
+                        <div class="rf-profile-menu-icon purple">
+
+                            <i class="bi bi-houses"></i>
+
                         </div>
 
-                        <div>
-                            <small class="text-muted d-block">
-                                Phone Number
-                            </small>
+                        <div class="rf-profile-menu-content">
 
-                            <strong>
-                                {{ user.phone }}
-                            </strong>
+                            <h3>My Rooms</h3>
+
+                            <p>
+                                Manage your property listings.
+                            </p>
+
                         </div>
 
-                    </div>
+                        <i class="bi bi-chevron-right
+                                  rf-profile-menu-arrow"></i>
 
+                    </a>
 
-                    <!-- Role -->
+                    {% elif session.role == "tenant" %}
 
-                    <div class="d-flex align-items-center mb-4">
+                    <a href="/saved-rooms"
+                       class="rf-profile-menu-item">
 
-                        <div class="me-3 text-primary fs-4">
-                            <i class="bi bi-person-badge"></i>
+                        <div class="rf-profile-menu-icon purple">
+
+                            <i class="bi bi-heart"></i>
+
                         </div>
 
-                        <div>
-                            <small class="text-muted d-block">
-                                Account Type
-                            </small>
+                        <div class="rf-profile-menu-content">
 
-                            <strong>
-                                {{ user.role|capitalize }}
-                            </strong>
+                            <h3>Saved Rooms</h3>
+
+                            <p>
+                                Explore your favourite properties.
+                            </p>
+
                         </div>
 
-                    </div>
+                        <i class="bi bi-chevron-right
+                                  rf-profile-menu-arrow"></i>
+
+                    </a>
+
+                    {% elif session.role == "admin" %}
+
+                    <a href="{{ url_for('admin') }}"
+                       class="rf-profile-menu-item">
+
+                        <div class="rf-profile-menu-icon purple">
+
+                            <i class="bi bi-speedometer2"></i>
+
+                        </div>
+
+                        <div class="rf-profile-menu-content">
+
+                            <h3>Admin Dashboard</h3>
+
+                            <p>
+                                Manage the RoomFinder platform.
+                            </p>
+
+                        </div>
+
+                        <i class="bi bi-chevron-right
+                                  rf-profile-menu-arrow"></i>
+
+                    </a>
+
+                    {% endif %}
 
 
-                    <!-- Buttons -->
+                    <!-- Logout -->
 
-                    <div class="d-flex flex-wrap gap-2 justify-content-center">
+                    <a href="/logout"
+                       class="rf-profile-menu-item logout"
+                       id="rfProfileLogout">
 
-                        <a
-                            href="/edit-profile"
-                            class="btn btn-warning"
-                        >
-                            <i class="bi bi-pencil-square me-1"></i>
-                            Edit Profile
-                        </a>
+                        <div class="rf-profile-menu-icon red">
+
+                            <i class="bi bi-box-arrow-right"></i>
+
+                        </div>
+
+                        <div class="rf-profile-menu-content">
+
+                            <h3>Logout</h3>
+
+                            <p>
+                                Sign out of your account.
+                            </p>
+
+                        </div>
+
+                        <i class="bi bi-chevron-right
+                                  rf-profile-menu-arrow"></i>
+
+                    </a>
+
+                </div>
+
+            </div>
 
 
-                        <a
-                            href="/change-password"
-                            class="btn btn-success"
-                        >
-                            <i class="bi bi-shield-lock me-1"></i>
-                            Change Password
-                        </a>
+            <!-- Account Security Tips -->
+
+            <div class="rf-profile-security">
+
+                <div class="rf-profile-security-icon">
+
+                    <i class="bi bi-shield-check"></i>
+
+                </div>
+
+                <h3>Keep your account secure</h3>
+
+                <p>
+                    Protect your RoomFinder account by using
+                    a strong password and keeping your personal
+                    information up to date.
+                </p>
+
+                <a href="/change-password">
+
+                    Manage Password
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+</section>
 
 
-                        {% if session.role == "owner" %}
+<!-- =====================================
+     LOGOUT CONFIRMATION MODAL
+====================================== -->
 
-                        <a
-                            href="{{ url_for('owner') }}"
-                            class="btn btn-secondary"
-                        >
-                            <i class="bi bi-arrow-left me-1"></i>
-                            Back
-                        </a>
+<div
+    class="modal fade rf-myrooms-modal"
+    id="rfProfileLogoutModal"
+    tabindex="-1"
+    aria-labelledby="rfLogoutModalTitle"
+    aria-hidden="true"
+>
 
-                        {% elif session.role == "tenant" %}
+    <div class="modal-dialog modal-dialog-centered">
 
-                        <a
-                            href="{{ url_for('tenant_dashboard') }}"
-                            class="btn btn-secondary"
-                        >
-                            <i class="bi bi-arrow-left me-1"></i>
-                            Back
-                        </a>
+        <div class="modal-content">
 
-                        {% elif session.role == "admin" %}
+            <button
+                type="button"
+                class="btn-close rf-room-modal-close"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+            ></button>
 
-                        <a
-                            href="{{ url_for('admin') }}"
-                            class="btn btn-secondary"
-                        >
-                            <i class="bi bi-arrow-left me-1"></i>
-                            Back
-                        </a>
+            <div class="modal-body">
 
-                        {% endif %}
+                <div class="rf-room-modal-icon danger">
 
-                    </div>
+                    <i class="bi bi-box-arrow-right"></i>
+
+                </div>
+
+                <h3 id="rfLogoutModalTitle">
+
+                    Logout from RoomFinder?
+
+                </h3>
+
+                <p>
+                    Are you sure you want to sign out
+                    of your account?
+                </p>
+
+                <div class="rf-room-modal-actions">
+
+                    <button
+                        type="button"
+                        class="rf-room-modal-cancel"
+                        data-bs-dismiss="modal"
+                    >
+
+                        Cancel
+
+                    </button>
+
+                    <a
+                        href="/logout"
+                        class="rf-room-modal-confirm danger"
+                        id="rfConfirmLogout"
+                    >
+
+                        Logout
+
+                    </a>
 
                 </div>
 
@@ -206,5 +578,81 @@
     </div>
 
 </div>
+
+
+<!-- =====================================
+     PROFILE JAVASCRIPT
+====================================== -->
+
+<script>
+
+(function () {
+
+    const logoutButton =
+        document.getElementById("rfProfileLogout");
+
+    const logoutModal =
+        document.getElementById("rfProfileLogoutModal");
+
+    const confirmLogout =
+        document.getElementById("rfConfirmLogout");
+
+
+    logoutButton.addEventListener("click", function (event) {
+
+        event.preventDefault();
+
+        if (
+            typeof bootstrap !== "undefined" &&
+            bootstrap.Modal
+        ) {
+
+            bootstrap.Modal.getOrCreateInstance(
+                logoutModal
+            ).show();
+
+        } else {
+
+            if (window.confirm(
+                "Are you sure you want to logout?"
+            )) {
+
+                window.location.href = this.href;
+
+            }
+
+        }
+
+    });
+
+
+    confirmLogout.addEventListener("click", function (event) {
+
+        if (this.getAttribute("aria-disabled") === "true") {
+
+            event.preventDefault();
+
+            return;
+
+        }
+
+        this.setAttribute("aria-disabled", "true");
+
+        this.textContent = "Logging out...";
+
+    });
+
+
+    window.addEventListener("pageshow", function () {
+
+        confirmLogout.removeAttribute("aria-disabled");
+
+        confirmLogout.textContent = "Logout";
+
+    });
+
+})();
+
+</script>
 
 {% endblock %}

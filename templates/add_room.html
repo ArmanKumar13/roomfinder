@@ -1,108 +1,162 @@
+
 {% extends 'base.html' %}
+
+{% block title %}Add New Room | RoomFinder{% endblock %}
 
 {% block content %}
 
-<div class="container py-4">
+<section class="rf-add-page">
+
+    <!-- Back Navigation -->
+
+    <div class="rf-add-navigation">
+        <a href="/owner">
+            <i class="bi bi-arrow-left"></i>
+            Back to Dashboard
+        </a>
+
+        <span>
+            <i class="bi bi-house-add"></i>
+            Create Listing
+        </span>
+    </div>
+
 
     <!-- Page Header -->
 
-    <div class="text-center mb-4">
+    <div class="rf-add-hero">
 
-        <div class="mb-3">
-            <i class="bi bi-house-add-fill text-success"
-               style="font-size: 3rem;">
-            </i>
+        <div class="rf-add-hero-content">
+
+            <span class="rf-owner-tag">
+                <i class="bi bi-buildings"></i>
+                CREATE A PROPERTY LISTING
+            </span>
+
+            <h1>Add New <span>Room.</span></h1>
+
+            <p>
+                Give your property the attention it deserves.
+                Create a listing and connect with potential tenants.
+            </p>
+
         </div>
 
-        <h2 class="fw-bold">
-            Add New Room
-        </h2>
-
-        <p class="text-muted">
-            Add details about your room and help tenants find your property.
-        </p>
+        <div class="rf-add-decoration" aria-hidden="true">
+            <i class="bi bi-house-add"></i>
+        </div>
 
     </div>
 
 
-    <!-- Form Card -->
+    <!-- Main Form -->
 
-    <div class="card border-0 shadow rounded-4">
+    <form action="/add-room"
+          method="POST"
+          enctype="multipart/form-data"
+          id="rfAddRoomForm">
 
-        <div class="card-body p-4 p-md-5">
+        <div class="rf-add-layout">
 
-            <form action="/add-room"
-                  method="POST"
-                  enctype="multipart/form-data">
+            <div class="rf-add-main">
 
+                <!-- =====================================
+                     BASIC INFORMATION
+                ====================================== -->
 
-                <!-- Basic Information -->
+                <div class="rf-add-card" id="basicInformation">
 
-                <h5 class="fw-bold mb-3">
-                    <i class="bi bi-house-door me-2"></i>
-                    Basic Information
-                </h5>
+                    <div class="rf-add-card-heading">
 
-                <div class="row g-3 mb-4">
+                        <div class="rf-add-section-icon">
+                            <i class="bi bi-house-door"></i>
+                        </div>
 
-                    <div class="col-12">
+                        <div>
+                            <h2>Basic Information</h2>
+                            <p>Tell tenants about your property.</p>
+                        </div>
 
-                        <label class="form-label fw-semibold">
-                            Room Title
-                        </label>
-
-                        <input
-                            type="text"
-                            class="form-control form-control-lg"
-                            name="title"
-                            placeholder="Example: Spacious 1 BHK near college"
-                            required>
+                        <span class="rf-add-step">01</span>
 
                     </div>
 
 
-                    <div class="col-md-6">
+                    <div class="row g-4">
 
-                        <label class="form-label fw-semibold">
-                            Room Type
-                        </label>
+                        <div class="col-12">
 
-                        <select
-                            class="form-select form-select-lg"
-                            name="room_type"
-                            required>
+                            <label for="roomTitle">
+                                Room Title <span>*</span>
+                            </label>
 
-                            <option value="">Select Room Type</option>
-                            <option>Single Room</option>
-                            <option>Double Room</option>
-                            <option>1 BHK</option>
-                            <option>2 BHK</option>
-                            <option>3 BHK</option>
+                            <div class="rf-add-input">
 
-                        </select>
+                                <i class="bi bi-house"></i>
 
-                    </div>
+                                <input
+                                    type="text"
+                                    id="roomTitle"
+                                    name="title"
+                                    placeholder="Example: Spacious 1 BHK near college"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
 
 
-                    <div class="col-md-6">
+                        <div class="col-md-6">
 
-                        <label class="form-label fw-semibold">
-                            Monthly Rent
-                        </label>
+                            <label for="roomType">
+                                Room Type <span>*</span>
+                            </label>
 
-                        <div class="input-group input-group-lg">
+                            <div class="rf-add-input">
 
-                            <span class="input-group-text">
-                                ₹
-                            </span>
+                                <i class="bi bi-grid"></i>
 
-                            <input
-                                type="number"
-                                class="form-control"
-                                name="rent"
-                                placeholder="Monthly rent"
-                                min="0"
-                                required>
+                                <select
+                                    id="roomType"
+                                    name="room_type"
+                                    required
+                                >
+
+                                    <option value="">Select Room Type</option>
+                                    <option>Single Room</option>
+                                    <option>Double Room</option>
+                                    <option>1 BHK</option>
+                                    <option>2 BHK</option>
+                                    <option>3 BHK</option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="col-md-6">
+
+                            <label for="roomRent">
+                                Monthly Rent <span>*</span>
+                            </label>
+
+                            <div class="rf-add-input">
+
+                                <i class="bi bi-currency-rupee"></i>
+
+                                <input
+                                    type="number"
+                                    id="roomRent"
+                                    name="rent"
+                                    placeholder="Enter monthly rent"
+                                    min="0"
+                                    required
+                                >
+
+                            </div>
 
                         </div>
 
@@ -111,359 +165,988 @@
                 </div>
 
 
-                <hr class="my-4">
+                <!-- =====================================
+                     PAYMENT AND CONTACT
+                ====================================== -->
 
+                <div class="rf-add-card" id="paymentInformation">
 
-                <!-- Payment & Contact -->
+                    <div class="rf-add-card-heading">
 
-                <h5 class="fw-bold mb-3">
-                    <i class="bi bi-cash-stack me-2"></i>
-                    Payment & Contact
-                </h5>
-
-                <div class="row g-3 mb-4">
-
-                    <div class="col-md-6">
-
-                        <label class="form-label fw-semibold">
-                            Security Deposit
-                        </label>
-
-                        <div class="input-group input-group-lg">
-
-                            <span class="input-group-text">
-                                ₹
-                            </span>
-
-                            <input
-                                type="number"
-                                class="form-control"
-                                name="deposit"
-                                placeholder="Security deposit"
-                                min="0">
-
+                        <div class="rf-add-section-icon">
+                            <i class="bi bi-wallet2"></i>
                         </div>
+
+                        <div>
+                            <h2>Payment & Contact</h2>
+                            <p>Provide payment and contact details.</p>
+                        </div>
+
+                        <span class="rf-add-step">02</span>
 
                     </div>
 
 
-                    <div class="col-md-6">
+                    <div class="row g-4">
 
-                        <label class="form-label fw-semibold">
-                            Contact Number
-                        </label>
+                        <div class="col-md-6">
 
-                        <input
-                            type="tel"
-                            class="form-control form-control-lg"
-                            name="contact"
-                            placeholder="10-digit contact number"
-                            maxlength="10"
-                            required>
+                            <label for="roomDeposit">
+                                Security Deposit
+                            </label>
+
+                            <div class="rf-add-input">
+
+                                <i class="bi bi-currency-rupee"></i>
+
+                                <input
+                                    type="number"
+                                    id="roomDeposit"
+                                    name="deposit"
+                                    placeholder="Enter security deposit"
+                                    min="0"
+                                >
+
+                            </div>
+
+                            <small class="rf-add-help">
+                                Optional refundable deposit.
+                            </small>
+
+                        </div>
+
+
+                        <div class="col-md-6">
+
+                            <label for="roomContact">
+                                Contact Number <span>*</span>
+                            </label>
+
+                            <div class="rf-add-input">
+
+                                <i class="bi bi-telephone"></i>
+
+                                <input
+                                    type="tel"
+                                    id="roomContact"
+                                    name="contact"
+                                    placeholder="10-digit contact number"
+                                    maxlength="10"
+                                    minlength="10"
+                                    pattern="[0-9]{10}"
+                                    inputmode="numeric"
+                                    required
+                                >
+
+                            </div>
+
+                            <small class="rf-add-help">
+                                Number tenants can use to contact you.
+                            </small>
+
+                        </div>
 
                     </div>
 
                 </div>
 
 
-                <hr class="my-4">
+                <!-- =====================================
+                     PROPERTY LOCATION
+                ====================================== -->
 
+                <div class="rf-add-card" id="locationInformation">
 
-                <!-- Location -->
+                    <div class="rf-add-card-heading">
 
-                <h5 class="fw-bold mb-3">
-                    <i class="bi bi-geo-alt me-2"></i>
-                    Location
-                </h5>
+                        <div class="rf-add-section-icon">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
 
-                <div class="row g-3 mb-4">
+                        <div>
+                            <h2>Property Location</h2>
+                            <p>Help tenants locate your property.</p>
+                        </div>
 
-                    <div class="col-12">
-
-                        <label class="form-label fw-semibold">
-                            Full Address
-                        </label>
-
-                        <textarea
-                            class="form-control"
-                            rows="2"
-                            name="address"
-                            placeholder="Enter complete property address"
-                            required></textarea>
+                        <span class="rf-add-step">03</span>
 
                     </div>
 
 
-                    <div class="col-md-4">
+                    <div class="row g-4">
 
-                        <label class="form-label fw-semibold">
-                            City
-                        </label>
+                        <div class="col-12">
 
-                        <input
-                            type="text"
-                            class="form-control"
-                            name="city"
-                            placeholder="City"
-                            required>
+                            <label for="roomAddress">
+                                Full Address <span>*</span>
+                            </label>
 
-                    </div>
+                            <textarea
+                                id="roomAddress"
+                                name="address"
+                                class="rf-add-textarea"
+                                rows="3"
+                                placeholder="Enter complete property address"
+                                required
+                            ></textarea>
 
-
-                    <div class="col-md-4">
-
-                        <label class="form-label fw-semibold">
-                            State
-                        </label>
-
-                        <input
-                            type="text"
-                            class="form-control"
-                            name="state"
-                            placeholder="State"
-                            required>
-
-                    </div>
+                        </div>
 
 
-                    <div class="col-md-4">
+                        <div class="col-md-4">
 
-                        <label class="form-label fw-semibold">
-                            Pincode
-                        </label>
+                            <label for="roomCity">
+                                City <span>*</span>
+                            </label>
 
-                        <input
-                            type="text"
-                            class="form-control"
-                            name="pincode"
-                            placeholder="6-digit pincode"
-                            maxlength="6">
+                            <div class="rf-add-input">
+
+                                <i class="bi bi-buildings"></i>
+
+                                <input
+                                    type="text"
+                                    id="roomCity"
+                                    name="city"
+                                    placeholder="City"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="col-md-4">
+
+                            <label for="roomState">
+                                State <span>*</span>
+                            </label>
+
+                            <div class="rf-add-input">
+
+                                <i class="bi bi-map"></i>
+
+                                <input
+                                    type="text"
+                                    id="roomState"
+                                    name="state"
+                                    placeholder="State"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="col-md-4">
+
+                            <label for="roomPincode">
+                                Pincode
+                            </label>
+
+                            <div class="rf-add-input">
+
+                                <i class="bi bi-pin-map"></i>
+
+                                <input
+                                    type="text"
+                                    id="roomPincode"
+                                    name="pincode"
+                                    placeholder="6-digit pincode"
+                                    maxlength="6"
+                                    pattern="[0-9]{6}"
+                                    inputmode="numeric"
+                                >
+
+                            </div>
+
+                        </div>
 
                     </div>
 
                 </div>
 
 
-                <hr class="my-4">
+                <!-- =====================================
+                     PROPERTY FACILITIES
+                ====================================== -->
 
+                <div class="rf-add-card" id="facilityInformation">
 
-                <!-- Facilities -->
+                    <div class="rf-add-card-heading">
 
-                <h5 class="fw-bold mb-3">
-                    <i class="bi bi-stars me-2"></i>
-                    Facilities
-                </h5>
-
-                <p class="text-muted small">
-                    Select all facilities available at the property.
-                </p>
-
-                <div class="row g-3 mb-4">
-
-                    <div class="col-md-3 col-6">
-                        <div class="form-check">
-                            <input
-                                class="form-check-input"
-                                type="checkbox"
-                                name="facilities"
-                                value="WiFi"
-                                id="wifi">
-                            <label class="form-check-label" for="wifi">
-                                <i class="bi bi-wifi me-1"></i>
-                                WiFi
-                            </label>
+                        <div class="rf-add-section-icon">
+                            <i class="bi bi-stars"></i>
                         </div>
+
+                        <div>
+                            <h2>Property Facilities</h2>
+                            <p>Select all available facilities.</p>
+                        </div>
+
+                        <span class="rf-add-step">04</span>
+
                     </div>
 
 
-                    <div class="col-md-3 col-6">
-                        <div class="form-check">
+                    {% set facilities = [
+                        ('wifi', 'WiFi', 'bi-wifi'),
+                        ('parking', 'Parking', 'bi-car-front'),
+                        ('kitchen', 'Kitchen', 'bi-cup-hot'),
+                        ('bathroom', 'Attached Bathroom', 'bi-droplet'),
+                        ('ac', 'AC', 'bi-snow'),
+                        ('fan', 'Fan', 'bi-fan'),
+                        ('balcony', 'Balcony', 'bi-building'),
+                        ('washingMachine', 'Washing Machine', 'bi-arrow-repeat')
+                    ] %}
+
+
+                    <div class="rf-facility-grid">
+
+                        {% for id, name, icon in facilities %}
+
+                        <label class="rf-facility-option">
+
                             <input
-                                class="form-check-input"
                                 type="checkbox"
                                 name="facilities"
-                                value="Parking"
-                                id="parking">
-                            <label class="form-check-label" for="parking">
-                                <i class="bi bi-car-front me-1"></i>
-                                Parking
-                            </label>
-                        </div>
+                                value="{{ name }}"
+                                id="{{ id }}"
+                            >
+
+                            <div class="rf-facility-card">
+
+                                <div class="rf-facility-icon">
+                                    <i class="bi {{ icon }}"></i>
+                                </div>
+
+                                <span>{{ name }}</span>
+
+                                <div class="rf-facility-check">
+                                    <i class="bi bi-check-lg"></i>
+                                </div>
+
+                            </div>
+
+                        </label>
+
+                        {% endfor %}
+
                     </div>
 
 
-                    <div class="col-md-3 col-6">
-                        <div class="form-check">
-                            <input
-                                class="form-check-input"
-                                type="checkbox"
-                                name="facilities"
-                                value="Kitchen"
-                                id="kitchen">
-                            <label class="form-check-label" for="kitchen">
-                                <i class="bi bi-cup-hot me-1"></i>
-                                Kitchen
-                            </label>
-                        </div>
-                    </div>
+                    <div class="rf-facility-counter">
 
+                        <i class="bi bi-check2-circle"></i>
 
-                    <div class="col-md-3 col-6">
-                        <div class="form-check">
-                            <input
-                                class="form-check-input"
-                                type="checkbox"
-                                name="facilities"
-                                value="Attached Bathroom"
-                                id="bathroom">
-                            <label class="form-check-label" for="bathroom">
-                                <i class="bi bi-droplet me-1"></i>
-                                Attached Bathroom
-                            </label>
-                        </div>
-                    </div>
+                        <span id="rfFacilityCount">
+                            0 facilities selected
+                        </span>
 
-
-                    <div class="col-md-3 col-6">
-                        <div class="form-check">
-                            <input
-                                class="form-check-input"
-                                type="checkbox"
-                                name="facilities"
-                                value="AC"
-                                id="ac">
-                            <label class="form-check-label" for="ac">
-                                <i class="bi bi-snow me-1"></i>
-                                AC
-                            </label>
-                        </div>
-                    </div>
-
-
-                    <div class="col-md-3 col-6">
-                        <div class="form-check">
-                            <input
-                                class="form-check-input"
-                                type="checkbox"
-                                name="facilities"
-                                value="Fan"
-                                id="fan">
-                            <label class="form-check-label" for="fan">
-                                <i class="bi bi-fan me-1"></i>
-                                Fan
-                            </label>
-                        </div>
-                    </div>
-
-
-                    <div class="col-md-3 col-6">
-                        <div class="form-check">
-                            <input
-                                class="form-check-input"
-                                type="checkbox"
-                                name="facilities"
-                                value="Balcony"
-                                id="balcony">
-                            <label class="form-check-label" for="balcony">
-                                <i class="bi bi-building me-1"></i>
-                                Balcony
-                            </label>
-                        </div>
-                    </div>
-
-
-                    <div class="col-md-3 col-6">
-                        <div class="form-check">
-                            <input
-                                class="form-check-input"
-                                type="checkbox"
-                                name="facilities"
-                                value="Washing Machine"
-                                id="washingMachine">
-                            <label class="form-check-label" for="washingMachine">
-                                <i class="bi bi-arrow-repeat me-1"></i>
-                                Washing Machine
-                            </label>
-                        </div>
                     </div>
 
                 </div>
 
 
-                <hr class="my-4">
+                <!-- =====================================
+                     PROPERTY DESCRIPTION
+                ====================================== -->
+
+                <div class="rf-add-card" id="descriptionInformation">
+
+                    <div class="rf-add-card-heading">
+
+                        <div class="rf-add-section-icon">
+                            <i class="bi bi-card-text"></i>
+                        </div>
+
+                        <div>
+                            <h2>Property Description</h2>
+                            <p>Highlight what makes your property special.</p>
+                        </div>
+
+                        <span class="rf-add-step">05</span>
+
+                    </div>
 
 
-                <!-- Description -->
-
-                <h5 class="fw-bold mb-3">
-                    <i class="bi bi-card-text me-2"></i>
-                    Description
-                </h5>
-
-                <div class="mb-4">
+                    <label for="roomDescription">
+                        About Your Property
+                    </label>
 
                     <textarea
-                        class="form-control"
-                        rows="5"
+                        id="roomDescription"
                         name="description"
-                        placeholder="Describe the room, nearby facilities, rules, etc."></textarea>
+                        class="rf-add-textarea"
+                        rows="6"
+                        placeholder="Describe the room, nearby facilities, transport connectivity, house rules and other important details..."
+                    ></textarea>
+
+                    <div class="rf-description-footer">
+
+                        <small>
+                            A detailed description helps tenants understand your property.
+                        </small>
+
+                        <small id="rfDescriptionCount">
+                            0 characters
+                        </small>
+
+                    </div>
 
                 </div>
 
 
-                <!-- Images -->
+                <!-- =====================================
+                     PROPERTY IMAGES
+                ====================================== -->
 
-                <h5 class="fw-bold mb-3">
-                    <i class="bi bi-images me-2"></i>
-                    Room Images
-                </h5>
+                <div class="rf-add-card" id="imageInformation">
 
-                <div class="mb-4">
+                    <div class="rf-add-card-heading">
+
+                        <div class="rf-add-section-icon">
+                            <i class="bi bi-images"></i>
+                        </div>
+
+                        <div>
+                            <h2>Property Images</h2>
+                            <p>Show tenants what your property looks like.</p>
+                        </div>
+
+                        <span class="rf-add-step">06</span>
+
+                    </div>
+
 
                     <input
                         type="file"
-                        class="form-control form-control-lg"
                         name="images"
+                        id="rfRoomImages"
+                        accept="image/*"
                         multiple
-                        accept="image/*">
+                        hidden
+                    >
 
-                    <div class="form-text">
-                        You can select multiple images of your room.
+
+                    <!-- Upload Area -->
+
+                    <div
+                        class="rf-upload-area"
+                        id="rfUploadArea"
+                        tabindex="0"
+                        role="button"
+                        aria-label="Choose or drop property images"
+                    >
+
+                        <div class="rf-upload-icon">
+                            <i class="bi bi-cloud-arrow-up"></i>
+                        </div>
+
+                        <h3>Drag & drop your property images</h3>
+
+                        <p>or click to browse files from your device</p>
+
+                        <button
+                            type="button"
+                            class="rf-upload-button"
+                            id="rfChooseImages"
+                        >
+
+                            <i class="bi bi-folder2-open"></i>
+
+                            Choose Images
+
+                        </button>
+
+                        <small>
+                            Multiple images supported
+                        </small>
+
+                    </div>
+
+
+                    <!-- Image Counter -->
+
+                    <div class="rf-image-counter">
+
+                        <span id="rfImageCount">
+                            No images selected
+                        </span>
+
+                        <button
+                            type="button"
+                            id="rfClearImages"
+                            class="rf-clear-images"
+                            hidden
+                        >
+
+                            <i class="bi bi-trash3"></i>
+
+                            Clear All
+
+                        </button>
+
+                    </div>
+
+                    <p id="rfUploadMessage"
+                       class="rf-upload-message"
+                       role="status"></p>
+
+
+                    <!-- Image Preview Grid -->
+
+                    <div
+                        class="rf-image-preview-grid"
+                        id="rfImagePreview"
+                    ></div>
+
+
+                    <div class="rf-add-info">
+
+                        <i class="bi bi-info-circle"></i>
+
+                        <span>
+                            Use clear, well-lit photographs of the room,
+                            bathroom, kitchen and other available facilities.
+                        </span>
+
                     </div>
 
                 </div>
 
 
-                <!-- Buttons -->
+                <!-- =====================================
+                     SUBMIT BUTTONS
+                ====================================== -->
 
-                <div class="d-flex flex-wrap gap-2 mt-4">
+                <div class="rf-add-submit-card">
 
-                    <button
-                        type="submit"
-                        class="btn btn-success btn-lg px-4">
+                    <div>
 
-                        <i class="bi bi-check-circle me-2"></i>
-                        Save Room
+                        <h3>Ready to publish?</h3>
 
-                    </button>
+                        <p>
+                            Review your property details before submitting.
+                        </p>
 
-                    <a
-                        href="/owner"
-                        class="btn btn-outline-secondary btn-lg px-4">
+                    </div>
 
-                        <i class="bi bi-arrow-left me-2"></i>
-                        Cancel
 
-                    </a>
+                    <div class="rf-add-submit-actions">
+
+                        <a href="/owner"
+                           class="rf-add-cancel">
+
+                            <i class="bi bi-arrow-left"></i>
+
+                            Cancel
+
+                        </a>
+
+
+                        <button
+                            type="submit"
+                            class="rf-add-submit"
+                            id="rfPublishButton"
+                        >
+
+                            <span id="rfPublishText">
+
+                                <i class="bi bi-check-circle"></i>
+
+                                Publish Property
+
+                            </span>
+
+                            <span
+                                class="spinner-border spinner-border-sm d-none"
+                                id="rfPublishSpinner"
+                                aria-hidden="true"
+                            ></span>
+
+                        </button>
+
+                    </div>
 
                 </div>
 
-            </form>
+            </div>
+
+
+            <!-- =====================================
+                 RIGHT SIDEBAR
+            ====================================== -->
+
+            <aside class="rf-add-sidebar">
+
+                <div class="rf-add-sidebar-card">
+
+                    <div class="rf-add-section-icon">
+                        <i class="bi bi-list-check"></i>
+                    </div>
+
+                    <h3>Listing Overview</h3>
+
+                    <p>Complete your property information.</p>
+
+
+                    <nav class="rf-add-section-links">
+
+                        <a href="#basicInformation">
+                            <span>01</span>
+                            Basic Information
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+
+                        <a href="#paymentInformation">
+                            <span>02</span>
+                            Payment & Contact
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+
+                        <a href="#locationInformation">
+                            <span>03</span>
+                            Property Location
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+
+                        <a href="#facilityInformation">
+                            <span>04</span>
+                            Property Facilities
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+
+                        <a href="#descriptionInformation">
+                            <span>05</span>
+                            Description
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+
+                        <a href="#imageInformation">
+                            <span>06</span>
+                            Property Images
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+
+                    </nav>
+
+                    <div class="rf-add-required-note">
+
+                        <span>*</span>
+
+                        Indicates a required field.
+
+                    </div>
+
+                </div>
+
+
+                <!-- Listing Tips -->
+
+                <div class="rf-add-sidebar-tips">
+
+                    <div class="rf-add-tips-icon">
+                        <i class="bi bi-lightbulb"></i>
+                    </div>
+
+                    <h3>Tips for a great listing</h3>
+
+                    <ul>
+
+                        <li>
+                            <i class="bi bi-check-circle"></i>
+                            Use a clear and descriptive title.
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check-circle"></i>
+                            Set a reasonable rental price.
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check-circle"></i>
+                            Provide an accurate address.
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check-circle"></i>
+                            Upload high-quality photographs.
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check-circle"></i>
+                            Mention all available facilities.
+                        </li>
+
+                    </ul>
+
+                </div>
+
+            </aside>
 
         </div>
 
-    </div>
+    </form>
 
-</div>
+</section>
+
+
+<!-- =====================================
+     ADD ROOM JAVASCRIPT
+====================================== -->
+
+<script>
+
+const addRoomForm = document.getElementById("rfAddRoomForm");
+
+
+// =====================================
+// CONTACT AND PINCODE VALIDATION
+// =====================================
+
+const contactInput = document.getElementById("roomContact");
+const pincodeInput = document.getElementById("roomPincode");
+
+contactInput.addEventListener("input", function () {
+    this.value = this.value.replace(/\D/g, "").slice(0, 10);
+});
+
+pincodeInput.addEventListener("input", function () {
+    this.value = this.value.replace(/\D/g, "").slice(0, 6);
+});
+
+
+// =====================================
+// FACILITY COUNTER
+// =====================================
+
+const facilityInputs = document.querySelectorAll(
+    '#rfAddRoomForm input[name="facilities"]'
+);
+
+function updateFacilityCount() {
+
+    const count = Array.from(facilityInputs)
+        .filter(input => input.checked).length;
+
+    document.getElementById("rfFacilityCount").textContent =
+        count + (count === 1
+            ? " facility selected"
+            : " facilities selected");
+
+}
+
+facilityInputs.forEach(input => {
+    input.addEventListener("change", updateFacilityCount);
+});
+
+updateFacilityCount();
+
+
+// =====================================
+// DESCRIPTION CHARACTER COUNTER
+// =====================================
+
+const descriptionInput =
+    document.getElementById("roomDescription");
+
+function updateDescriptionCount() {
+
+    document.getElementById(
+        "rfDescriptionCount"
+    ).textContent =
+        descriptionInput.value.length + " characters";
+
+}
+
+descriptionInput.addEventListener(
+    "input",
+    updateDescriptionCount
+);
+
+updateDescriptionCount();
+
+
+// =====================================
+// MULTIPLE IMAGE UPLOAD
+// =====================================
+
+const imageInput = document.getElementById("rfRoomImages");
+const uploadArea = document.getElementById("rfUploadArea");
+const chooseButton = document.getElementById("rfChooseImages");
+const imagePreview = document.getElementById("rfImagePreview");
+const imageCount = document.getElementById("rfImageCount");
+const clearImages = document.getElementById("rfClearImages");
+const uploadMessage = document.getElementById("rfUploadMessage");
+
+let selectedImages = [];
+let previewUrls = [];
+
+
+// Open File Picker
+
+chooseButton.addEventListener("click", function (event) {
+
+    event.stopPropagation();
+    imageInput.click();
+
+});
+
+uploadArea.addEventListener("click", function () {
+
+    imageInput.click();
+
+});
+
+uploadArea.addEventListener("keydown", function (event) {
+
+    if (
+        event.target === uploadArea &&
+        (event.key === "Enter" || event.key === " ")
+    ) {
+
+        event.preventDefault();
+        imageInput.click();
+
+    }
+
+});
+
+
+// Add Selected Files
+
+imageInput.addEventListener("change", function () {
+
+    addImages(Array.from(this.files));
+
+});
+
+function addImages(files) {
+
+    let rejected = 0;
+
+    files.forEach(file => {
+
+        if (!file.type.startsWith("image/")) {
+
+            rejected++;
+            return;
+
+        }
+
+        const duplicate = selectedImages.some(existing =>
+
+            existing.name === file.name &&
+            existing.size === file.size &&
+            existing.lastModified === file.lastModified
+
+        );
+
+        if (!duplicate) {
+            selectedImages.push(file);
+        }
+
+    });
+
+    uploadMessage.textContent = rejected
+        ? "Only image files can be selected."
+        : "";
+
+    updateImageInput();
+    renderImagePreviews();
+
+}
+
+
+// Synchronize Files With Flask Form
+
+function updateImageInput() {
+
+    const transfer = new DataTransfer();
+
+    selectedImages.forEach(file => {
+
+        transfer.items.add(file);
+
+    });
+
+    imageInput.files = transfer.files;
+
+}
+
+
+// =====================================
+// DRAG AND DROP
+// =====================================
+
+["dragenter", "dragover"].forEach(eventName => {
+
+    uploadArea.addEventListener(eventName, function (event) {
+
+        event.preventDefault();
+
+        uploadArea.classList.add("rf-upload-active");
+
+    });
+
+});
+
+uploadArea.addEventListener("dragleave", function (event) {
+
+    if (!uploadArea.contains(event.relatedTarget)) {
+
+        uploadArea.classList.remove("rf-upload-active");
+
+    }
+
+});
+
+uploadArea.addEventListener("drop", function (event) {
+
+    event.preventDefault();
+
+    uploadArea.classList.remove("rf-upload-active");
+
+    addImages(Array.from(event.dataTransfer.files));
+
+});
+
+
+// =====================================
+// IMAGE PREVIEWS
+// =====================================
+
+function renderImagePreviews() {
+
+    previewUrls.forEach(url => URL.revokeObjectURL(url));
+    previewUrls = [];
+
+    imagePreview.replaceChildren();
+
+    selectedImages.forEach((file, index) => {
+
+        const card = document.createElement("div");
+        card.className = "rf-image-preview-card";
+
+        const image = document.createElement("img");
+        const previewUrl = URL.createObjectURL(file);
+
+        previewUrls.push(previewUrl);
+
+        image.src = previewUrl;
+        image.alt = file.name;
+
+
+        // Remove Image Button
+
+        const removeButton = document.createElement("button");
+
+        removeButton.type = "button";
+        removeButton.className = "rf-image-remove";
+        removeButton.setAttribute(
+            "aria-label",
+            "Remove " + file.name
+        );
+
+        removeButton.innerHTML = '<i class="bi bi-x-lg"></i>';
+
+        removeButton.addEventListener("click", function () {
+
+            selectedImages.splice(index, 1);
+
+            updateImageInput();
+            renderImagePreviews();
+
+        });
+
+
+        // Image Name
+
+        const fileName = document.createElement("div");
+
+        fileName.className = "rf-image-file-name";
+        fileName.textContent = file.name;
+        fileName.title = file.name;
+
+
+        card.appendChild(image);
+        card.appendChild(removeButton);
+        card.appendChild(fileName);
+
+        imagePreview.appendChild(card);
+
+    });
+
+
+    const count = selectedImages.length;
+
+    imageCount.textContent = count === 0
+        ? "No images selected"
+        : count + (count === 1
+            ? " image selected"
+            : " images selected");
+
+    clearImages.hidden = count === 0;
+
+}
+
+
+// Clear All Images
+
+clearImages.addEventListener("click", function () {
+
+    selectedImages = [];
+
+    uploadMessage.textContent = "";
+
+    updateImageInput();
+    renderImagePreviews();
+
+});
+
+
+// =====================================
+// PUBLISH BUTTON LOADING STATE
+// =====================================
+
+const publishButton =
+    document.getElementById("rfPublishButton");
+
+const publishText =
+    document.getElementById("rfPublishText");
+
+const publishSpinner =
+    document.getElementById("rfPublishSpinner");
+
+addRoomForm.addEventListener("submit", function () {
+
+    publishButton.disabled = true;
+
+    publishText.textContent = "Publishing Property...";
+
+    publishSpinner.classList.remove("d-none");
+
+});
+
+
+// Restore Button When Returning to Page
+
+window.addEventListener("pageshow", function () {
+
+    publishButton.disabled = false;
+
+    publishText.innerHTML =
+        '<i class="bi bi-check-circle"></i> Publish Property';
+
+    publishSpinner.classList.add("d-none");
+
+    updateFacilityCount();
+    updateDescriptionCount();
+
+});
+
+</script>
 
 {% endblock %}

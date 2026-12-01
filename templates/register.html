@@ -1,216 +1,74 @@
+
 {% extends "base.html" %}
+
+{% block title %}Create Account | RoomFinder{% endblock %}
 
 {% block content %}
 
-<div class="container py-4">
+<section class="rf-auth-section">
 
-    <div class="row justify-content-center">
+    <div class="rf-auth-card rf-register-card">
 
-        <div class="col-md-7 col-lg-6">
+        <!-- LEFT IMAGE SECTION -->
 
-            <!-- Header -->
+        <div class="rf-auth-visual">
 
-            <div class="text-center mb-4">
+            <img
+                src="{{ url_for('static', filename='images/login-room.jpg') }}"
+                alt="Beautiful modern apartment"
+                class="rf-auth-image"
+            >
 
-                <div class="mb-3">
-                    <i class="bi bi-person-plus-fill text-success"
-                       style="font-size: 3rem;">
-                    </i>
-                </div>
+            <div class="rf-auth-overlay"></div>
 
-                <h2 class="fw-bold">
-                    Create Your Account
-                </h2>
+            <div class="rf-auth-visual-content">
 
-                <p class="text-muted">
-                    Join RoomFinder and start finding or listing rooms.
-                </p>
+                <a href="/" class="rf-auth-brand">
 
-            </div>
+                    <span class="rf-brand-icon">
+                        <i class="bi bi-house-door-fill"></i>
+                    </span>
 
+                    <span>
+                        Room<span class="rf-auth-brand-blue">Finder</span>
+                    </span>
 
-            <!-- Registration Card -->
+                </a>
 
-            <div class="card border-0 shadow rounded-4">
+                <div class="rf-auth-visual-bottom">
 
-                <div class="card-body p-4 p-md-5">
+                    <span class="rf-auth-tag">
+                        <i class="bi bi-stars"></i>
+                        START YOUR JOURNEY
+                    </span>
 
-                    <form action="/register" method="POST">
+                    <h2>
+                        A new home.
+                        <br>
+                        A new beginning.
+                    </h2>
 
-                        <!-- Full Name -->
+                    <p>
+                        Find your ideal living space or
+                        list your property with RoomFinder.
+                    </p>
 
-                        <div class="mb-3">
+                    <div class="rf-register-benefits">
 
-                            <label class="form-label fw-semibold">
-                                <i class="bi bi-person me-1"></i>
-                                Full Name
-                            </label>
+                        <span>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Discover comfortable rooms
+                        </span>
 
-                            <input
-                                type="text"
-                                name="fullname"
-                                class="form-control form-control-lg"
-                                placeholder="Enter your full name"
-                                value="{{ form.fullname if form else '' }}"
-                                autocomplete="name"
-                                required
-                            >
+                        <span>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Save your favourite properties
+                        </span>
 
-                        </div>
-
-
-                        <!-- Email -->
-
-                        <div class="mb-3">
-
-                            <label class="form-label fw-semibold">
-                                <i class="bi bi-envelope me-1"></i>
-                                Email Address
-                            </label>
-
-                            <input
-                                type="email"
-                                name="email"
-                                class="form-control form-control-lg"
-                                placeholder="Enter your email"
-                                value="{{ form.email if form else '' }}"
-                                autocomplete="email"
-                                required
-                            >
-
-                        </div>
-
-
-                        <!-- Phone -->
-
-                        <div class="mb-3">
-
-                            <label class="form-label fw-semibold">
-                                <i class="bi bi-telephone me-1"></i>
-                                Phone Number
-                            </label>
-
-                            <input
-                                type="tel"
-                                name="phone"
-                                class="form-control form-control-lg"
-                                placeholder="Enter 10-digit phone number"
-                                value="{{ form.phone if form else '' }}"
-                                maxlength="10"
-                                autocomplete="tel"
-                                required
-                            >
-
-                        </div>
-
-
-                        <!-- Password -->
-
-                        <div class="mb-3">
-
-                            <label class="form-label fw-semibold">
-                                <i class="bi bi-lock me-1"></i>
-                                Password
-                            </label>
-
-                            <div class="input-group">
-
-                                <input
-                                    type="password"
-                                    id="registerPassword"
-                                    name="password"
-                                    class="form-control form-control-lg"
-                                    placeholder="Create a password"
-                                    autocomplete="new-password"
-                                    required
-                                >
-
-                                <button
-                                    type="button"
-                                    class="btn btn-outline-secondary"
-                                    onclick="togglePassword('registerPassword', this)"
-                                    aria-label="Show password"
-                                >
-
-                                    <i class="bi bi-eye"></i>
-
-                                </button>
-
-                            </div>
-
-                            <small class="text-muted">
-                                Use a strong password for better security.
-                            </small>
-
-                        </div>
-
-
-                        <!-- Register As -->
-
-                        <div class="mb-4">
-
-                            <label class="form-label fw-semibold">
-                                <i class="bi bi-person-badge me-1"></i>
-                                Register As
-                            </label>
-
-                            <select
-                                name="role"
-                                class="form-select form-select-lg"
-                            >
-
-                                <option
-                                    value="tenant"
-                                    {% if form and form.role == "tenant" %}selected{% endif %}
-                                >
-                                    Tenant
-                                </option>
-
-                                <option
-                                    value="owner"
-                                    {% if form and form.role == "owner" %}selected{% endif %}
-                                >
-                                    Owner
-                                </option>
-
-                            </select>
-
-                        </div>
-
-
-                        <!-- Register Button -->
-
-                        <button
-                            type="submit"
-                            class="btn btn-success btn-lg w-100"
-                        >
-
-                            <i class="bi bi-person-plus me-2"></i>
-                            Create Account
-
-                        </button>
-
-                    </form>
-
-
-                    <hr class="my-4">
-
-
-                    <!-- Login -->
-
-                    <div class="text-center">
-
-                        <p class="text-muted mb-2">
-                            Already have an account?
-                        </p>
-
-                        <a
-                            href="/login"
-                            class="btn btn-outline-primary"
-                        >
-                            Login
-
-                        </a>
+                        <span>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Manage your rental properties
+                        </span>
 
                     </div>
 
@@ -220,49 +78,476 @@
 
         </div>
 
+
+        <!-- RIGHT REGISTRATION SECTION -->
+
+        <div class="rf-auth-form-area">
+
+            <div class="rf-auth-form-wrapper">
+
+                <div class="rf-auth-heading">
+
+                    <div class="rf-auth-heading-icon">
+                        <i class="bi bi-person-plus"></i>
+                    </div>
+
+                    <h1>Create your account</h1>
+
+                    <p>
+                        Find your space. Start your journey.
+                    </p>
+
+                </div>
+
+
+                <!-- REGISTRATION FORM -->
+
+                <form action="/register"
+                      method="POST"
+                      id="rfRegisterForm">
+
+
+                    <!-- ROLE SELECTION -->
+
+                    <fieldset class="rf-form-group">
+
+                        <legend class="rf-role-label">
+                            Register As
+                        </legend>
+
+                        <div class="rf-role-grid">
+
+                            <!-- TENANT -->
+
+                            <label class="rf-role-option">
+
+                                <input
+                                    type="radio"
+                                    name="role"
+                                    value="tenant"
+                                    {% if not form or form.role != "owner" %}
+                                        checked
+                                    {% endif %}
+                                    required
+                                >
+
+                                <span class="rf-role-card">
+
+                                    <span class="rf-role-check">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                    </span>
+
+                                    <span class="rf-role-icon">
+                                        <i class="bi bi-search"></i>
+                                    </span>
+
+                                    <strong>Tenant</strong>
+
+                                    <small>Find a room</small>
+
+                                </span>
+
+                            </label>
+
+
+                            <!-- OWNER -->
+
+                            <label class="rf-role-option">
+
+                                <input
+                                    type="radio"
+                                    name="role"
+                                    value="owner"
+                                    {% if form and form.role == "owner" %}
+                                        checked
+                                    {% endif %}
+                                    required
+                                >
+
+                                <span class="rf-role-card">
+
+                                    <span class="rf-role-check">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                    </span>
+
+                                    <span class="rf-role-icon">
+                                        <i class="bi bi-house-door"></i>
+                                    </span>
+
+                                    <strong>Owner</strong>
+
+                                    <small>List a property</small>
+
+                                </span>
+
+                            </label>
+
+                        </div>
+
+                    </fieldset>
+
+
+                    <!-- FULL NAME -->
+
+                    <div class="rf-form-group">
+
+                        <label for="registerName">
+                            Full Name
+                        </label>
+
+                        <div class="rf-input-wrapper">
+
+                            <i class="bi bi-person rf-input-icon"></i>
+
+                            <input
+                                type="text"
+                                id="registerName"
+                                name="fullname"
+                                placeholder="Enter your full name"
+                                value="{{ form.fullname if form else '' }}"
+                                autocomplete="name"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- EMAIL -->
+
+                    <div class="rf-form-group">
+
+                        <label for="registerEmail">
+                            Email Address
+                        </label>
+
+                        <div class="rf-input-wrapper">
+
+                            <i class="bi bi-envelope rf-input-icon"></i>
+
+                            <input
+                                type="email"
+                                id="registerEmail"
+                                name="email"
+                                placeholder="Enter your email"
+                                value="{{ form.email if form else '' }}"
+                                autocomplete="email"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- PHONE NUMBER -->
+
+                    <div class="rf-form-group">
+
+                        <label for="registerPhone">
+                            Phone Number
+                        </label>
+
+                        <div class="rf-input-wrapper">
+
+                            <i class="bi bi-telephone rf-input-icon"></i>
+
+                            <input
+                                type="tel"
+                                id="registerPhone"
+                                name="phone"
+                                placeholder="Enter 10-digit phone number"
+                                value="{{ form.phone if form else '' }}"
+                                maxlength="10"
+                                minlength="10"
+                                pattern="[0-9]{10}"
+                                inputmode="numeric"
+                                autocomplete="tel"
+                                title="Enter exactly 10 digits"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- PASSWORD -->
+
+                    <div class="rf-form-group">
+
+                        <label for="registerPassword">
+                            Password
+                        </label>
+
+                        <div class="rf-input-wrapper">
+
+                            <i class="bi bi-lock rf-input-icon"></i>
+
+                            <input
+                                type="password"
+                                id="registerPassword"
+                                name="password"
+                                placeholder="Create a strong password"
+                                autocomplete="new-password"
+                                aria-describedby="rfPasswordStrengthText"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="rf-password-toggle"
+                                onclick="togglePassword('registerPassword', this)"
+                                aria-label="Show password"
+                            >
+
+                                <i class="bi bi-eye"></i>
+
+                            </button>
+
+                        </div>
+
+
+                        <!-- PASSWORD STRENGTH -->
+
+                        <div class="rf-password-strength">
+
+                            <div class="rf-strength-bars">
+
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+
+                            </div>
+
+                            <small
+                                id="rfPasswordStrengthText"
+                                aria-live="polite"
+                            >
+                                Use a long, unique password.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- REGISTER BUTTON -->
+
+                    <button
+                        type="submit"
+                        class="rf-auth-submit"
+                        id="rfRegisterButton"
+                    >
+
+                        <span id="rfRegisterButtonText">
+
+                            Create Account
+
+                            <i class="bi bi-arrow-right"></i>
+
+                        </span>
+
+                        <span
+                            id="rfRegisterSpinner"
+                            class="spinner-border spinner-border-sm d-none"
+                            aria-hidden="true"
+                        ></span>
+
+                    </button>
+
+                </form>
+
+
+                <!-- LOGIN LINK -->
+
+                <div class="rf-auth-divider">
+
+                    <span>Already have an account?</span>
+
+                </div>
+
+                <a href="/login"
+                   class="rf-auth-secondary">
+
+                    <i class="bi bi-box-arrow-in-right"></i>
+
+                    Sign In
+
+                </a>
+
+
+                <!-- PRIVACY NOTE -->
+
+                <div class="rf-auth-security">
+
+                    <i class="bi bi-shield-check"></i>
+
+                    Your privacy matters to us.
+
+                </div>
+
+            </div>
+
+        </div>
+
     </div>
 
-</div>
+</section>
 
+{% endblock %}
+
+
+{% block extra_js %}
 
 <script>
+
+/* =====================================
+   PASSWORD VISIBILITY
+===================================== */
 
 function togglePassword(id, button) {
 
     const input = document.getElementById(id);
     const icon = button.querySelector("i");
 
-    if (input.type === "password") {
+    const isHidden = input.type === "password";
 
-        input.type = "text";
+    input.type = isHidden ? "text" : "password";
 
-        icon.classList.replace(
-            "bi-eye",
-            "bi-eye-slash"
-        );
+    icon.classList.toggle("bi-eye", !isHidden);
+    icon.classList.toggle("bi-eye-slash", isHidden);
 
-        button.setAttribute(
-            "aria-label",
-            "Hide password"
-        );
-
-    } else {
-
-        input.type = "password";
-
-        icon.classList.replace(
-            "bi-eye-slash",
-            "bi-eye"
-        );
-
-        button.setAttribute(
-            "aria-label",
-            "Show password"
-        );
-
-    }
+    button.setAttribute(
+        "aria-label",
+        isHidden ? "Hide password" : "Show password"
+    );
 
 }
+
+
+/* =====================================
+   PHONE NUMBER VALIDATION
+===================================== */
+
+const phoneInput = document.getElementById("registerPhone");
+
+phoneInput.addEventListener("input", function () {
+
+    this.value = this.value.replace(/\D/g, "").slice(0, 10);
+
+});
+
+
+/* =====================================
+   PASSWORD STRENGTH INDICATOR
+===================================== */
+
+const passwordInput = document.getElementById("registerPassword");
+
+const strengthBars = document.querySelectorAll(
+    ".rf-strength-bars span"
+);
+
+const strengthText = document.getElementById(
+    "rfPasswordStrengthText"
+);
+
+passwordInput.addEventListener("input", function () {
+
+    const password = this.value;
+
+    let score = 0;
+
+    if (password.length >= 8) score++;
+    if (password.length >= 12) score++;
+
+    if (/[a-z]/.test(password) &&
+        /[A-Z]/.test(password)) score++;
+
+    if (/[0-9]/.test(password) &&
+        /[^A-Za-z0-9]/.test(password)) score++;
+
+    if (password.length < 8) {
+        score = Math.min(score, 1);
+    }
+
+    if (password.length > 0 && score === 0) {
+        score = 1;
+    }
+
+    const colours = [
+        "#e2e8f0",
+        "#ef4444",
+        "#f59e0b",
+        "#2563eb",
+        "#16a34a"
+    ];
+
+    const messages = [
+        "Use a long, unique password.",
+        "Weak password",
+        "Fair password",
+        "Good password",
+        "Strong password"
+    ];
+
+    strengthBars.forEach(function (bar, index) {
+
+        bar.style.backgroundColor =
+            index < score ? colours[score] : "#e2e8f0";
+
+    });
+
+    strengthText.textContent = messages[score];
+
+    strengthText.style.color =
+        score === 0 ? "#64748b" : colours[score];
+
+});
+
+
+/* =====================================
+   REGISTRATION LOADING ANIMATION
+===================================== */
+
+const registerForm = document.getElementById("rfRegisterForm");
+
+const registerButton = document.getElementById("rfRegisterButton");
+
+const registerButtonText = document.getElementById(
+    "rfRegisterButtonText"
+);
+
+const registerSpinner = document.getElementById(
+    "rfRegisterSpinner"
+);
+
+registerForm.addEventListener("submit", function () {
+
+    registerButton.disabled = true;
+
+    registerButtonText.textContent = "Creating account...";
+
+    registerSpinner.classList.remove("d-none");
+
+});
+
+
+/* RESET BUTTON ON BROWSER BACK */
+
+window.addEventListener("pageshow", function () {
+
+    registerButton.disabled = false;
+
+    registerButtonText.innerHTML =
+        'Create Account <i class="bi bi-arrow-right"></i>';
+
+    registerSpinner.classList.add("d-none");
+
+});
 
 </script>
 

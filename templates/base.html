@@ -1,118 +1,705 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RoomFinder</title>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="RoomFinder helps you discover, save and manage rental rooms, flats and living spaces.">
+
+    <meta name="theme-color" content="#2563eb">
+
+    <title>{% block title %}RoomFinder - Find Your Happy Place{% endblock %}</title>
 
     <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
 
     <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    {% block extra_css %}{% endblock %}
+
 </head>
 
-<body class="bg-light d-flex flex-column min-vh-100">
+<body class="rf-body d-flex flex-column min-vh-100">
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
-    <div class="container">
-        <a class="navbar-brand fw-bold fs-3" href="/">
-            <i class="bi bi-house-door-fill text-warning me-2"></i>
-            RoomFinder
-        </a>
+    <!-- ==================================
+         NAVIGATION BAR
+    =================================== -->
 
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+    <nav class="navbar navbar-expand-lg rf-navbar sticky-top">
 
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto align-items-lg-center">
+        <div class="container">
 
-                <li class="nav-item">
-                    <a class="nav-link" href="/">Home</a>
-                </li>
+            <!-- Logo -->
+            <a class="navbar-brand rf-brand" href="/">
 
-                {% if session.get('user_id') %}
+                <span class="rf-brand-icon">
+                    <i class="bi bi-house-door-fill"></i>
+                </span>
 
-                    {% if session.get('role') == 'owner' %}
+                <span class="rf-brand-content">
+
+                    <span class="rf-brand-name">
+                        Room<span>Finder</span>
+                    </span>
+
+                </span>
+
+            </a>
+
+            <!-- Mobile Menu -->
+            <button class="navbar-toggler rf-navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav"
+                    aria-controls="navbarNav"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
+
+                <i class="bi bi-list"></i>
+
+            </button>
+
+            <div class="collapse navbar-collapse"
+                 id="navbarNav">
+
+                <ul class="navbar-nav ms-auto align-items-lg-center rf-nav-list">
+
+                    <!-- Home -->
                     <li class="nav-item">
-                        <a class="nav-link" href="/owner">Dashboard</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/my-rooms">My Rooms</a>
+
+                        <a class="nav-link {% if request.path == '/' %}rf-nav-active{% endif %}"
+                           href="/">
+
+                            <i class="bi bi-house"></i>
+                            Home
+
+                        </a>
+
                     </li>
 
-                    {% elif session.get('role') == 'tenant' %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="/tenant-dashboard">Dashboard</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/saved-rooms">Saved Rooms</a>
-                    </li>
+                    {% if session.get('user_id') %}
 
-                    {% elif session.get('role') == 'admin' %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="/admin">Dashboard</a>
-                    </li>
+                        <!-- OWNER NAVIGATION -->
+
+                        {% if session.get('role') == 'owner' %}
+
+                            <li class="nav-item">
+
+                                <a class="nav-link {% if request.path == '/owner' %}rf-nav-active{% endif %}"
+                                   href="/owner">
+
+                                    <i class="bi bi-grid"></i>
+                                    Dashboard
+
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a class="nav-link {% if request.path == '/my-rooms' %}rf-nav-active{% endif %}"
+                                   href="/my-rooms">
+
+                                    <i class="bi bi-buildings"></i>
+                                    My Rooms
+
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a class="rf-nav-primary"
+                                   href="/add-room">
+
+                                    <i class="bi bi-plus-lg"></i>
+                                    Add Room
+
+                                </a>
+
+                            </li>
+
+                        <!-- TENANT NAVIGATION -->
+
+                        {% elif session.get('role') == 'tenant' %}
+
+                            <li class="nav-item">
+
+                                <a class="nav-link {% if request.path == '/tenant-dashboard' %}rf-nav-active{% endif %}"
+                                   href="/tenant-dashboard">
+
+                                    <i class="bi bi-search"></i>
+                                    Explore Rooms
+
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a class="nav-link {% if request.path == '/saved-rooms' %}rf-nav-active{% endif %}"
+                                   href="/saved-rooms">
+
+                                    <i class="bi bi-heart"></i>
+                                    Saved Rooms
+
+                                </a>
+
+                            </li>
+
+                        <!-- ADMIN NAVIGATION -->
+
+                        {% elif session.get('role') == 'admin' %}
+
+                            <li class="nav-item">
+
+                                <a class="nav-link {% if request.path == '/admin' %}rf-nav-active{% endif %}"
+                                   href="/admin">
+
+                                    <i class="bi bi-speedometer2"></i>
+                                    Dashboard
+
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a class="nav-link {% if request.path == '/admin/users' %}rf-nav-active{% endif %}"
+                                   href="/admin/users">
+
+                                    <i class="bi bi-people"></i>
+                                    Users
+
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a class="nav-link {% if request.path == '/admin/rooms' %}rf-nav-active{% endif %}"
+                                   href="/admin/rooms">
+
+                                    <i class="bi bi-buildings"></i>
+                                    Rooms
+
+                                </a>
+
+                            </li>
+
+                        {% endif %}
+
+
+                        <!-- PROFILE DROPDOWN -->
+
+                        <li class="nav-item dropdown ms-lg-2">
+
+                            <button class="rf-profile-button dropdown-toggle"
+                                    type="button"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+
+                                <span class="rf-avatar">
+
+                                    {{ (session.get('fullname') or 'U')[0] | upper }}
+
+                                </span>
+
+                                <span class="rf-profile-info">
+
+                                    <strong>
+                                        {{ session.get('fullname') or 'User' }}
+                                    </strong>
+
+                                    <small>
+                                        {{ session.get('role', 'User') | capitalize }}
+                                    </small>
+
+                                </span>
+
+                            </button>
+
+                            <ul class="dropdown-menu dropdown-menu-end rf-dropdown">
+
+                                <li class="rf-dropdown-header">
+
+                                    <strong>
+                                        {{ session.get('fullname') or 'User' }}
+                                    </strong>
+
+                                    <small>
+                                        {{ session.get('email', '') }}
+                                    </small>
+
+                                </li>
+
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+
+                                <li>
+
+                                    <a class="dropdown-item"
+                                       href="/profile">
+
+                                        <i class="bi bi-person"></i>
+                                        My Profile
+
+                                    </a>
+
+                                </li>
+
+                                <li>
+
+                                    <a class="dropdown-item"
+                                       href="/edit-profile">
+
+                                        <i class="bi bi-pencil-square"></i>
+                                        Edit Profile
+
+                                    </a>
+
+                                </li>
+
+                                <li>
+
+                                    <a class="dropdown-item"
+                                       href="/change-password">
+
+                                        <i class="bi bi-shield-lock"></i>
+                                        Change Password
+
+                                    </a>
+
+                                </li>
+
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+
+                                <li>
+
+                                    <a class="dropdown-item rf-logout"
+                                       href="/logout">
+
+                                        <i class="bi bi-box-arrow-right"></i>
+                                        Logout
+
+                                    </a>
+
+                                </li>
+
+                            </ul>
+
+                        </li>
+
+                    {% else %}
+
+                        <!-- GUEST NAVIGATION -->
+
+                        <li class="nav-item">
+
+                            <a class="nav-link"
+                               href="/tenant-dashboard">
+
+                                <i class="bi bi-search"></i>
+                                Find Rooms
+
+                            </a>
+
+                        </li>
+
+                        <li class="nav-item">
+
+                            <a class="nav-link {% if request.path == '/login' %}rf-nav-active{% endif %}"
+                               href="/login">
+
+                                Login
+
+                            </a>
+
+                        </li>
+
+                        <li class="nav-item ms-lg-2">
+
+                            <a class="rf-nav-primary"
+                               href="/register">
+
+                                Get Started
+                                <i class="bi bi-arrow-right"></i>
+
+                            </a>
+
+                        </li>
+
                     {% endif %}
 
-                    <li class="nav-item">
-                        <a class="nav-link" href="/profile">My Profile</a>
-                    </li>
+                </ul>
 
-                    <li class="nav-item ms-lg-2">
-                        <a class="btn btn-outline-light btn-sm" href="/logout">
-                            Logout
-                        </a>
-                    </li>
+            </div>
 
-                {% else %}
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="/register">Register</a>
-                    </li>
-
-                    <li class="nav-item ms-lg-2">
-                        <a class="btn btn-warning btn-sm" href="/login">
-                            Login
-                        </a>
-                    </li>
-
-                {% endif %}
-            </ul>
         </div>
-    </div>
-</nav>
 
-<div class="flex-grow-1 py-4">
-    <div class="container">
+    </nav>
 
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
+
+    <!-- ==================================
+         FLASH MESSAGES
+    =================================== -->
+
+    {% with messages = get_flashed_messages(
+      with_categories=true,
+      category_filter=['danger', 'error', 'warning']
+    ) %}
+
+        {% if messages %}
+
+            <div class="container rf-flash-container">
+
                 {% for category, message in messages %}
-                    <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show rf-alert"
+                         role="alert">
+
+                        <div class="d-flex align-items-center gap-3">
+
+                            {% if category == 'success' %}
+
+                                <i class="bi bi-check-circle-fill fs-5"></i>
+
+                            {% elif category in ['danger', 'error'] %}
+
+                                <i class="bi bi-exclamation-circle-fill fs-5"></i>
+
+                            {% elif category == 'warning' %}
+
+                                <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+
+                            {% else %}
+
+                                <i class="bi bi-info-circle-fill fs-5"></i>
+
+                            {% endif %}
+
+                            <span>{{ message }}</span>
+
+                        </div>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert"
+                                aria-label="Close">
+
+                        </button>
+
                     </div>
+
                 {% endfor %}
-            {% endif %}
-        {% endwith %}
 
-        {% block content %}{% endblock %}
+            </div>
 
-    </div>
-</div>
+        {% endif %}
 
-<footer class="bg-dark text-white-50 py-3 mt-auto">
-    <div class="container text-center small">
-        © 2026 RoomFinder
-    </div>
-</footer>
+    {% endwith %}
 
-<!-- Bootstrap JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- ==================================
+         MAIN CONTENT
+    =================================== -->
+
+    <main class="flex-grow-1 {% if request.path != '/' %}py-4{% endif %}">
+
+        <div class="{% if request.path != '/' %}container{% endif %}">
+
+            {% block content %}{% endblock %}
+
+        </div>
+
+    </main>
+
+
+    <!-- ==================================
+         PROFESSIONAL FOOTER
+    =================================== -->
+
+    <footer class="rf-footer mt-auto">
+
+        <div class="container">
+
+            <div class="row g-5">
+
+                <!-- Brand Information -->
+
+                <div class="col-lg-5 col-md-12">
+
+                    <a href="/" class="rf-footer-brand">
+
+                        <span class="rf-brand-icon">
+                            <i class="bi bi-house-door-fill"></i>
+                        </span>
+
+                        <span>
+                            Room<span class="rf-footer-blue">Finder</span>
+                        </span>
+
+                    </a>
+
+                    <p class="rf-footer-description">
+
+                        Making it easier to discover comfortable rooms,
+                        find affordable living spaces and manage rental
+                        properties in one place.
+
+                    </p>
+
+                    <div class="rf-footer-tagline">
+
+                        <i class="bi bi-house-heart"></i>
+                        Your next home starts here.
+
+                    </div>
+
+                </div>
+
+
+                <!-- Quick Links -->
+
+                <div class="col-6 col-lg-2 col-md-4">
+
+                    <h5>Explore</h5>
+
+                    <ul class="rf-footer-links">
+
+                        <li>
+                            <a href="/">Home</a>
+                        </li>
+
+                        <li>
+                            <a href="/tenant-dashboard">Find Rooms</a>
+                        </li>
+
+                        <li>
+                            <a href="/tenant-dashboard?search=Single">
+                                Single Rooms
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="/tenant-dashboard?search=Flat">
+                                Flats
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="/tenant-dashboard?search=PG">
+                                PG & Sharing
+                            </a>
+                        </li>
+
+                    </ul>
+
+                </div>
+
+
+                <!-- Account Links -->
+
+                <div class="col-6 col-lg-2 col-md-4">
+
+                    <h5>Account</h5>
+
+                    <ul class="rf-footer-links">
+
+                        {% if session.get('user_id') %}
+
+                            <li>
+                                <a href="/profile">My Profile</a>
+                            </li>
+
+                            <li>
+                                <a href="/edit-profile">Edit Profile</a>
+                            </li>
+
+                            <li>
+                                <a href="/change-password">
+                                    Change Password
+                                </a>
+                            </li>
+
+                            <li>
+                                <a href="/logout">Logout</a>
+                            </li>
+
+                        {% else %}
+
+                            <li>
+                                <a href="/login">Login</a>
+                            </li>
+
+                            <li>
+                                <a href="/register">Register</a>
+                            </li>
+
+                            <li>
+                                <a href="/forgot-password">
+                                    Reset Password
+                                </a>
+                            </li>
+
+                        {% endif %}
+
+                    </ul>
+
+                </div>
+
+
+                <!-- Get Started -->
+
+                <div class="col-lg-3 col-md-4">
+
+                    <h5>Get Started</h5>
+
+                    <p class="rf-footer-small">
+
+                        Find your next home or start listing
+                        your rental properties today.
+
+                    </p>
+
+                    {% if not session.get('user_id') %}
+
+                        <a href="/register"
+                           class="rf-footer-button">
+
+                            Join RoomFinder
+                            <i class="bi bi-arrow-right"></i>
+
+                        </a>
+
+                    {% elif session.get('role') == 'owner' %}
+
+                        <a href="/add-room"
+                           class="rf-footer-button">
+
+                            List a Property
+                            <i class="bi bi-arrow-right"></i>
+
+                        </a>
+
+                    {% elif session.get('role') == 'admin' %}
+
+                        <a href="/admin"
+                           class="rf-footer-button">
+
+                            Admin Dashboard
+                            <i class="bi bi-arrow-right"></i>
+
+                        </a>
+
+                    {% else %}
+
+                        <a href="/tenant-dashboard"
+                           class="rf-footer-button">
+
+                            Explore Rooms
+                            <i class="bi bi-arrow-right"></i>
+
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- Footer Bottom -->
+
+            <div class="rf-footer-bottom">
+
+                <p>
+                    &copy; 2026 RoomFinder. All rights reserved.
+                </p>
+
+                <p>
+                    Made with
+                    <i class="bi bi-heart-fill text-danger"></i>
+                    in India
+                </p>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <!-- ==================================
+         BACK TO TOP BUTTON
+    =================================== -->
+
+    <button id="rfBackToTop"
+            class="rf-back-to-top"
+            type="button"
+            aria-label="Back to top">
+
+        <i class="bi bi-arrow-up"></i>
+
+    </button>
+
+
+    <!-- Bootstrap JavaScript -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+
+
+    <!-- Back To Top JavaScript -->
+
+    <script>
+
+        const backToTop = document.getElementById("rfBackToTop");
+
+        window.addEventListener("scroll", function () {
+
+            if (window.scrollY > 350) {
+
+                backToTop.classList.add("rf-show");
+
+            } else {
+
+                backToTop.classList.remove("rf-show");
+
+            }
+
+        }, { passive: true });
+
+        backToTop.addEventListener("click", function () {
+
+            window.scrollTo({
+                top: 0,
+                behavior: window.matchMedia(
+                    "(prefers-reduced-motion: reduce)"
+                ).matches ? "auto" : "smooth"
+            });
+
+        });
+
+    </script>
+
+    {% block extra_js %}{% endblock %}
+
 </body>
+
 </html>

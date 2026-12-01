@@ -1,141 +1,65 @@
+
 {% extends "base.html" %}
+
+{% block title %}Owner Dashboard | RoomFinder{% endblock %}
 
 {% block content %}
 
-<div class="container mt-4">
+{% set occupancy = ((rented_rooms / total_rooms) * 100)|round|int if total_rooms > 0 else 0 %}
 
-<h2>
-Welcome,
-{{ session.fullname }}
-</h2>
+<section class="rf-owner-page">
 
-<hr>
+    <!-- =====================================
+         OWNER WELCOME BANNER
+    ====================================== -->
 
-<!-- Statistics -->
+    <div class="rf-owner-hero">
 
-<div class="row mb-4">
+        <div class="rf-owner-hero-content">
 
-    <!-- Total Rooms -->
-    <div class="col-md-3 mb-3">
+            <span class="rf-owner-tag">
 
-        <div class="card shadow text-center h-100">
+                <i class="bi bi-buildings"></i>
 
-            <div class="card-body">
+                PROPERTY OWNER DASHBOARD
 
-                <h5>Total Rooms</h5>
+            </span>
 
-                <h2 class="text-primary">
-                    {{ total_rooms }}
-                </h2>
+            <h1>
 
-            </div>
+                Welcome back,
 
-        </div>
+                <span>{{ session.fullname or 'Owner' }}!</span>
 
-    </div>
+            </h1>
 
+            <p>
 
-    <!-- Available Rooms -->
-    <div class="col-md-3 mb-3">
+                Manage your properties, track availability,
+                and grow your rental business — all from
+                one convenient dashboard.
 
-        <div class="card shadow text-center h-100">
+            </p>
 
-            <div class="card-body">
-
-                <h5>Available</h5>
-
-                <h2 class="text-success">
-                    {{ available_rooms }}
-                </h2>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <!-- Rented Rooms -->
-    <div class="col-md-3 mb-3">
-
-        <div class="card shadow text-center h-100">
-
-            <div class="card-body">
-
-                <h5>Rented</h5>
-
-                <h2 class="text-danger">
-                    {{ rented_rooms }}
-                </h2>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <!-- Saved by Users -->
-    <div class="col-md-3 mb-3">
-
-        <div class="card shadow text-center h-100">
-
-            <div class="card-body">
-
-                <h5>Saved by Users</h5>
-
-                <h2 class="text-warning">
-                    {{ total_saved }}
-                </h2>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-<!-- Owner Menu -->
-
-<div class="row">
-
-    <div class="col-md-4">
-
-        <div class="card shadow">
-
-            <div class="card-body">
-
-                <h4>Owner Menu</h4>
-
-                <hr>
+            <div class="rf-owner-hero-actions">
 
                 <a href="/add-room"
-                   class="btn btn-success w-100 mb-3">
+                   class="rf-owner-primary">
 
-                    + Add New Room
+                    <i class="bi bi-plus-lg"></i>
+
+                    Add New Room
 
                 </a>
 
                 <a href="/my-rooms"
-                   class="btn btn-primary w-100 mb-3">
+                   class="rf-owner-outline">
 
-                    My Rooms
+                    <i class="bi bi-buildings"></i>
 
-                </a>
+                    Manage Properties
 
-                <a href="/profile"
-                   class="btn btn-info w-100 mb-3">
-
-                    My Profile
-
-                </a>
-
-                <a href="/logout"
-                   class="btn btn-danger w-100">
-
-                    Logout
+                    <i class="bi bi-arrow-right"></i>
 
                 </a>
 
@@ -143,34 +67,570 @@ Welcome,
 
         </div>
 
-    </div>
+        <div class="rf-owner-decoration"
+             aria-hidden="true">
 
-
-    <!-- Dashboard Information -->
-
-    <div class="col-md-8">
-
-        <div class="card shadow">
-
-            <div class="card-body">
-
-                <h3>Dashboard</h3>
-
-                <p>
-                    From here you can upload rooms,
-                    manage listings,
-                    edit prices,
-                    and delete old listings.
-                </p>
-
-            </div>
+            <i class="bi bi-buildings"></i>
 
         </div>
 
     </div>
 
-</div>
 
-</div>
+    <!-- =====================================
+         STATISTICS SECTION
+    ====================================== -->
+
+    <div class="rf-owner-section-heading">
+
+        <div>
+
+            <span class="rf-owner-eyebrow">
+
+                <i class="bi bi-bar-chart"></i>
+
+                YOUR PROPERTY PERFORMANCE
+
+            </span>
+
+            <h2>Property Overview</h2>
+
+            <p>
+                A quick look at your property statistics.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="rf-owner-stats-grid">
+
+
+        <!-- TOTAL ROOMS -->
+
+        <div class="rf-owner-stat">
+
+            <div class="rf-owner-stat-top">
+
+                <div class="rf-owner-stat-icon blue">
+
+                    <i class="bi bi-buildings"></i>
+
+                </div>
+
+                <i class="bi bi-bar-chart-line rf-owner-stat-symbol"></i>
+
+            </div>
+
+            <span class="rf-owner-stat-label">
+
+                Total Rooms
+
+            </span>
+
+            <h3>{{ total_rooms }}</h3>
+
+            <p>All listed properties</p>
+
+        </div>
+
+
+        <!-- AVAILABLE ROOMS -->
+
+        <div class="rf-owner-stat">
+
+            <div class="rf-owner-stat-top">
+
+                <div class="rf-owner-stat-icon green">
+
+                    <i class="bi bi-door-open"></i>
+
+                </div>
+
+                <i class="bi bi-check-circle rf-owner-stat-symbol"></i>
+
+            </div>
+
+            <span class="rf-owner-stat-label">
+
+                Available Rooms
+
+            </span>
+
+            <h3>{{ available_rooms }}</h3>
+
+            <p>Ready for new tenants</p>
+
+        </div>
+
+
+        <!-- RENTED ROOMS -->
+
+        <div class="rf-owner-stat">
+
+            <div class="rf-owner-stat-top">
+
+                <div class="rf-owner-stat-icon orange">
+
+                    <i class="bi bi-key"></i>
+
+                </div>
+
+                <i class="bi bi-house-check rf-owner-stat-symbol"></i>
+
+            </div>
+
+            <span class="rf-owner-stat-label">
+
+                Rented Rooms
+
+            </span>
+
+            <h3>{{ rented_rooms }}</h3>
+
+            <p>Currently occupied properties</p>
+
+        </div>
+
+
+        <!-- SAVED BY USERS -->
+
+        <div class="rf-owner-stat">
+
+            <div class="rf-owner-stat-top">
+
+                <div class="rf-owner-stat-icon pink">
+
+                    <i class="bi bi-heart-fill"></i>
+
+                </div>
+
+                <i class="bi bi-bookmark-heart rf-owner-stat-symbol"></i>
+
+            </div>
+
+            <span class="rf-owner-stat-label">
+
+                Saved by Users
+
+            </span>
+
+            <h3>{{ total_saved }}</h3>
+
+            <p>Total property saves</p>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         PROPERTY ANALYTICS
+    ====================================== -->
+
+    <div class="rf-owner-analytics-grid">
+
+
+        <!-- OCCUPANCY CHART -->
+
+        <div class="rf-owner-panel">
+
+            <div class="rf-owner-panel-heading">
+
+                <div class="rf-owner-panel-icon">
+
+                    <i class="bi bi-pie-chart"></i>
+
+                </div>
+
+                <div>
+
+                    <h3>Property Occupancy</h3>
+
+                    <p>
+                        Monitor your rental availability.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="rf-owner-occupancy-content">
+
+                <!-- DONUT CHART -->
+
+                <div
+                    class="rf-owner-donut"
+                    style="--occupancy: {{ occupancy }}%;"
+                    role="img"
+                    aria-label="{{ occupancy }} percent of properties rented"
+                >
+
+                    <div class="rf-owner-donut-center">
+
+                        <strong>{{ occupancy }}%</strong>
+
+                        <span>Occupied</span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CHART LEGEND -->
+
+                <div class="rf-owner-chart-legend">
+
+                    <div class="rf-owner-legend-item">
+
+                        <span class="rf-owner-dot rented"></span>
+
+                        <span>Rented</span>
+
+                        <strong>{{ rented_rooms }}</strong>
+
+                    </div>
+
+                    <div class="rf-owner-legend-item">
+
+                        <span class="rf-owner-dot available"></span>
+
+                        <span>Available</span>
+
+                        <strong>{{ available_rooms }}</strong>
+
+                    </div>
+
+                    <div class="rf-owner-divider"></div>
+
+                    <div class="rf-owner-legend-item">
+
+                        <span>Total Properties</span>
+
+                        <strong>{{ total_rooms }}</strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="rf-owner-chart-note">
+
+                <i class="bi bi-info-circle"></i>
+
+                {% if total_rooms == 0 %}
+
+                    Add your first property to start
+                    tracking occupancy.
+
+                {% else %}
+
+                    Occupancy is calculated using your
+                    rented and total listed properties.
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- PROPERTY MANAGEMENT PANEL -->
+
+        <div class="rf-owner-panel">
+
+            <div class="rf-owner-panel-heading">
+
+                <div class="rf-owner-panel-icon">
+
+                    <i class="bi bi-house-gear"></i>
+
+                </div>
+
+                <div>
+
+                    <h3>Property Management</h3>
+
+                    <p>
+                        Everything you need to manage listings.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="rf-owner-management-list">
+
+                <div class="rf-owner-management-item">
+
+                    <div class="rf-owner-management-icon">
+
+                        <i class="bi bi-cloud-arrow-up"></i>
+
+                    </div>
+
+                    <div>
+
+                        <h4>Publish New Properties</h4>
+
+                        <p>
+                            Add room details, pricing,
+                            facilities and property images.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="rf-owner-management-item">
+
+                    <div class="rf-owner-management-icon">
+
+                        <i class="bi bi-pencil-square"></i>
+
+                    </div>
+
+                    <div>
+
+                        <h4>Update Your Listings</h4>
+
+                        <p>
+                            Keep rent, descriptions and
+                            availability up to date.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="rf-owner-management-item">
+
+                    <div class="rf-owner-management-icon">
+
+                        <i class="bi bi-check2-circle"></i>
+
+                    </div>
+
+                    <div>
+
+                        <h4>Manage Availability</h4>
+
+                        <p>
+                            Manage your available and
+                            rented properties.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <a href="/my-rooms"
+               class="rf-owner-manage-link">
+
+                Manage My Properties
+
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         QUICK ACTIONS
+    ====================================== -->
+
+    <div class="rf-owner-section-heading">
+
+        <div>
+
+            <span class="rf-owner-eyebrow">
+
+                <i class="bi bi-lightning-charge"></i>
+
+                PROPERTY MANAGEMENT TOOLS
+
+            </span>
+
+            <h2>Quick Actions</h2>
+
+            <p>
+                Access your frequently used tools.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="rf-owner-quick-grid">
+
+
+        <!-- ADD NEW ROOM -->
+
+        <a href="/add-room"
+           class="rf-owner-quick-card">
+
+            <div class="rf-owner-quick-icon blue">
+
+                <i class="bi bi-plus-circle"></i>
+
+            </div>
+
+            <h3>Add New Room</h3>
+
+            <p>
+                Publish a new rental property.
+            </p>
+
+            <span class="rf-owner-quick-link">
+
+                Create Listing
+
+                <i class="bi bi-arrow-right"></i>
+
+            </span>
+
+        </a>
+
+
+        <!-- MY ROOMS -->
+
+        <a href="/my-rooms"
+           class="rf-owner-quick-card">
+
+            <div class="rf-owner-quick-icon green">
+
+                <i class="bi bi-buildings"></i>
+
+            </div>
+
+            <h3>My Rooms</h3>
+
+            <p>
+                View, edit and manage your listings.
+            </p>
+
+            <span class="rf-owner-quick-link">
+
+                Manage Rooms
+
+                <i class="bi bi-arrow-right"></i>
+
+            </span>
+
+        </a>
+
+
+        <!-- MY PROFILE -->
+
+        <a href="/profile"
+           class="rf-owner-quick-card">
+
+            <div class="rf-owner-quick-icon purple">
+
+                <i class="bi bi-person-circle"></i>
+
+            </div>
+
+            <h3>My Profile</h3>
+
+            <p>
+                View and manage your account details.
+            </p>
+
+            <span class="rf-owner-quick-link">
+
+                View Profile
+
+                <i class="bi bi-arrow-right"></i>
+
+            </span>
+
+        </a>
+
+
+        <!-- LOGOUT -->
+
+        <a href="/logout"
+           class="rf-owner-quick-card">
+
+            <div class="rf-owner-quick-icon pink">
+
+                <i class="bi bi-box-arrow-right"></i>
+
+            </div>
+
+            <h3>Logout</h3>
+
+            <p>
+                Sign out of your RoomFinder account.
+            </p>
+
+            <span class="rf-owner-quick-link">
+
+                Sign Out
+
+                <i class="bi bi-arrow-right"></i>
+
+            </span>
+
+        </a>
+
+    </div>
+
+
+    <!-- =====================================
+         OWNER TIPS SECTION
+    ====================================== -->
+
+    <div class="rf-owner-tips">
+
+        <div class="rf-owner-tips-icon">
+
+            <i class="bi bi-lightbulb"></i>
+
+        </div>
+
+        <div class="rf-owner-tips-content">
+
+            <span>ROOMFINDER OWNER TIPS</span>
+
+            <h3>Make your listings stand out.</h3>
+
+            <p>
+
+                Upload clear property photos, provide
+                accurate descriptions, set competitive
+                rental prices and regularly update
+                your property's availability.
+
+            </p>
+
+        </div>
+
+        <a href="/my-rooms">
+
+            Improve My Listings
+
+            <i class="bi bi-arrow-right"></i>
+
+        </a>
+
+    </div>
+
+</section>
 
 {% endblock %}
