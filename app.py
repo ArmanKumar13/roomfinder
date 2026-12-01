@@ -2,22 +2,20 @@ import os
 import random
 import time
 import re
-import requests
 import smtplib
+import ssl
+from email.message import EmailMessage
+import requests
+
 import cloudinary
 import cloudinary.uploader
 
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
-
-from flask import Flask, render_template, request, redirect, flash, session
-from flask_mysqldb import MySQL
+from flask import Flask, render_template, request, redirect, flash, session, g
 from flask_bcrypt import Bcrypt
-from MySQLdb.cursors import DictCursor
+import mysql.connector as mysql_connector
 from werkzeug.utils import secure_filename
 
 import config
-
 app = Flask(__name__)
 
 # =====================================
@@ -26,21 +24,37 @@ app = Flask(__name__)
 app.secret_key = config.SECRET_KEY
 
 # =====================================
-# MySQL Configuration
+# MySQL Configuration (mysql-connector-python)
 # =====================================
-app.config["MYSQL_HOST"] = config.MYSQL_HOST
-app.config["MYSQL_PORT"] = int(config.MYSQL_PORT)
-app.config["MYSQL_USER"] = config.MYSQL_USER
-app.config["MYSQL_PASSWORD"] = config.MYSQL_PASSWORD
-app.config["MYSQL_DB"] = config.MYSQL_DB
+class MySQLConnector:
+    @property
+    def connection(self):
+        connection = g.get("_roomfinder_db_connection")
 
-app.config["MYSQL_CUSTOM_OPTIONS"] = {
-    "ssl": {
-        "ca": config.MYSQL_SSL_CA
-    }
-}
+        if connection is None or not connection.is_connected():
+            connection = mysql_connector.connect(
+                host=config.MYSQL_HOST,
+                port=int(config.MYSQL_PORT),
+                user=config.MYSQL_USER,
+                password=config.MYSQL_PASSWORD,
+                database=config.MYSQL_DB,
+                ssl_ca=config.MYSQL_SSL_CA,
+                ssl_verify_cert=True,
+                ssl_verify_identity=True
+            )
+            g._roomfinder_db_connection = connection
 
-mysql = MySQL(app)
+        return connection
+
+
+def close_database_connection(exception=None):
+    connection = g.pop("_roomfinder_db_connection", None)
+    if connection is not None and connection.is_connected():
+        connection.close()
+
+
+mysql = MySQLConnector()
+app.teardown_appcontext(close_database_connection)
 bcrypt = Bcrypt(app)
 
 # =====================================
@@ -68,72 +82,42 @@ def allowed_file(filename):
     )
 
 # =====================================
-# Email Function (Brevo SMTP)
+# Email Function (Resend API)
 # =====================================
 def send_email(receiver_email, subject, body):
-
-    sender_email = config.MAIL_USERNAME
-    sender_password = config.MAIL_PASSWORD
-
-    message = MIMEMultipart()
-    message["From"] = f"RoomFinder <{sender_email}>"
-    message["To"] = receiver_email
-    message["Subject"] = subject
-
-    message.attach(MIMEText(body, "plain"))
-
-    try:
-        server = smtplib.SMTP(
-            "smtp-relay.brevo.com",
-            587,
-            timeout=30
-        )
-
-        server.ehlo()
-        server.starttls()
-        server.ehlo()
-
-        server.login(sender_email, sender_password)
-
-        server.sendmail(
-            sender_email,
-            receiver_email,
-            message.as_string()
-        )
-
-        server.quit()
-
-        print("Email sent successfully.")
-        return True
-
-    except Exception as e:
-        print("Email Error:", str(e))
+    """Send an email through Brevo's authenticated SMTP relay."""
+    required_settings = (
+        config.SMTP_SERVER,
+        config.SMTP_PORT,
+        config.SMTP_USERNAME,
+        config.SMTP_PASSWORD,
+        config.MAIL_DEFAULT_SENDER,
+    )
+    if not all(required_settings):
+        print("Email Error: Brevo SMTP settings are incomplete in .env.")
         return False
 
-print("=" * 50)
-print("SMTP VERSION OF APP.PY IS RUNNING")
-print("=" * 50)
+    try:
+        message = EmailMessage()
+        message["From"] = config.MAIL_DEFAULT_SENDER
+        message["To"] = receiver_email
+        message["Subject"] = subject
+        message.set_content(body)
 
-# Upload Folder
-UPLOAD_FOLDER = "uploads/rooms"
-app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+        with smtplib.SMTP(config.SMTP_SERVER, config.SMTP_PORT, timeout=30) as server:
+            server.ehlo()
+            server.starttls(context=ssl.create_default_context())
+            server.ehlo()
+            server.login(config.SMTP_USERNAME, config.SMTP_PASSWORD)
+            server.send_message(message)
 
-# Allowed Image Extensions
-ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
+        print("Email sent successfully to:", receiver_email)
+        return True
+    except Exception as e:
+        print("Brevo SMTP Error:", str(e))
+        return False
 
-mysql = MySQL(app)
-bcrypt = Bcrypt(app)
 
-cloudinary.config(
-    cloud_name=config.CLOUDINARY_CLOUD_NAME,
-    api_key=config.CLOUDINARY_API_KEY,
-    api_secret=config.CLOUDINARY_API_SECRET,
-    secure=True
-)
-
-# ==========================
-# HOME PAGE
-# ==========================
 @app.route("/")
 def home():
     return render_template("index.html")
@@ -183,7 +167,7 @@ def register():
             flash("Password must be at least 8 characters long.", "danger")
             return render_template("register.html", form=request.form)
         
-        cursor = mysql.connection.cursor(DictCursor)
+        cursor = mysql.connection.cursor(dictionary=True)
 
         # -------------------------
         # Duplicate Email Check
@@ -240,7 +224,7 @@ def login():
         email = request.form["email"]
         password = request.form["password"]
 
-        cursor = mysql.connection.cursor(DictCursor)
+        cursor = mysql.connection.cursor(dictionary=True)
 
         cursor.execute(
             "SELECT * FROM users WHERE email=%s",
@@ -285,7 +269,7 @@ def owner():
     if "user_id" not in session:
         return redirect("/login")
 
-    cursor = mysql.connection.cursor(DictCursor)
+    cursor = mysql.connection.cursor(dictionary=True)
 
     # Total rooms
     cursor.execute("""
@@ -349,7 +333,7 @@ def tenant_dashboard():
 
     search = request.args.get("search", "").strip()
 
-    cursor = mysql.connection.cursor(DictCursor)
+    cursor = mysql.connection.cursor(dictionary=True)
 
     if search:
 
@@ -452,7 +436,7 @@ def add_room():
 
         facilities = ",".join(request.form.getlist("facilities"))
 
-        cursor = mysql.connection.cursor(DictCursor)
+        cursor = mysql.connection.cursor(dictionary=True)
 
         cursor.execute("""
             INSERT INTO rooms
@@ -540,7 +524,7 @@ def my_rooms():
     if "user_id" not in session:
         return redirect("/login")
 
-    cursor = mysql.connection.cursor(DictCursor)
+    cursor = mysql.connection.cursor(dictionary=True)
 
     cursor.execute("""
         SELECT
@@ -571,7 +555,7 @@ def room_details(room_id):
     if "user_id" not in session:
         return redirect("/login")
 
-    cursor = mysql.connection.cursor(DictCursor)
+    cursor = mysql.connection.cursor(dictionary=True)
 
     cursor.execute(
         "SELECT * FROM rooms WHERE id=%s",
@@ -605,7 +589,7 @@ def edit_room(room_id):
     if "user_id" not in session:
         return redirect("/login")
 
-    cursor = mysql.connection.cursor(DictCursor)
+    cursor = mysql.connection.cursor(dictionary=True)
 
     if request.method == "POST":
 
@@ -716,7 +700,7 @@ def delete_room(room_id):
     if "user_id" not in session:
         return redirect("/login")
 
-    cursor = mysql.connection.cursor(DictCursor)
+    cursor = mysql.connection.cursor(dictionary=True)
 
     # Get Cloudinary public IDs
     cursor.execute("""
@@ -776,7 +760,7 @@ def forgot_password():
 
         email = request.form["email"].strip()
 
-        cursor = mysql.connection.cursor(DictCursor)
+        cursor = mysql.connection.cursor(dictionary=True)
         cursor.execute(
             "SELECT id, fullname, email FROM users WHERE email=%s",
             (email,)
@@ -899,7 +883,7 @@ def resend_otp():
         flash("Please wait before requesting another OTP.", "warning")
         return redirect("/verify-otp")
 
-    cursor = mysql.connection.cursor(DictCursor)
+    cursor = mysql.connection.cursor(dictionary=True)
 
     cursor.execute(
         "SELECT fullname, email FROM users WHERE id=%s",
@@ -1002,7 +986,7 @@ def profile():
     if "user_id" not in session:
         return redirect("/login")
 
-    cursor = mysql.connection.cursor(DictCursor)
+    cursor = mysql.connection.cursor(dictionary=True)
 
     cursor.execute(
         "SELECT * FROM users WHERE id=%s",
@@ -1021,7 +1005,7 @@ def edit_profile():
     if "user_id" not in session:
         return redirect("/login")
 
-    cursor = mysql.connection.cursor(DictCursor)
+    cursor = mysql.connection.cursor(dictionary=True)
 
     if request.method == "POST":
 
@@ -1114,7 +1098,7 @@ def change_password():
     if "user_id" not in session:
         return redirect("/login")
 
-    cursor = mysql.connection.cursor(DictCursor)
+    cursor = mysql.connection.cursor(dictionary=True)
 
     if request.method == "POST":
 
@@ -1211,7 +1195,7 @@ def save_room(room_id):
     if "user_id" not in session:
         return redirect("/login")
 
-    cursor = mysql.connection.cursor(DictCursor)
+    cursor = mysql.connection.cursor(dictionary=True)
 
     # Check if already saved
     cursor.execute("""
@@ -1253,7 +1237,7 @@ def saved_rooms():
     if "user_id" not in session:
         return redirect("/login")
 
-    cursor = mysql.connection.cursor(DictCursor)
+    cursor = mysql.connection.cursor(dictionary=True)
 
     cursor.execute("""
         SELECT
@@ -1346,7 +1330,7 @@ def admin():
         flash("Access denied.", "danger")
         return redirect("/login")
 
-    cursor = mysql.connection.cursor(DictCursor)
+    cursor = mysql.connection.cursor(dictionary=True)
 
     # Total users
     cursor.execute("""
@@ -1416,7 +1400,7 @@ def admin_users():
         flash("Access denied.", "danger")
         return redirect("/login")
 
-    cursor = mysql.connection.cursor(DictCursor)
+    cursor = mysql.connection.cursor(dictionary=True)
 
     cursor.execute("""
         SELECT id,
@@ -1452,7 +1436,7 @@ def admin_delete_user(user_id):
         flash("You cannot delete your own admin account.", "danger")
         return redirect("/admin/users")
 
-    cursor = mysql.connection.cursor(DictCursor)
+    cursor = mysql.connection.cursor(dictionary=True)
 
     # Check whether user exists
     cursor.execute(
@@ -1546,7 +1530,7 @@ def admin_rooms():
         flash("Access denied.", "danger")
         return redirect("/login")
 
-    cursor = mysql.connection.cursor(DictCursor)
+    cursor = mysql.connection.cursor(dictionary=True)
 
     cursor.execute("""
         SELECT
@@ -1583,7 +1567,7 @@ def admin_delete_room(room_id):
         flash("Access denied.", "danger")
         return redirect("/login")
 
-    cursor = mysql.connection.cursor(DictCursor)
+    cursor = mysql.connection.cursor(dictionary=True)
 
     # Get room images
     cursor.execute(
