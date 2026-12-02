@@ -682,7 +682,7 @@
 
                 <!-- OWNER ACTION -->
 
-                {% if session.role == "owner" %}
+                {% if session.role == "owner" and room.owner_id == session.user_id %}
 
                 <a
                     href="/edit-room/{{ room.id }}"

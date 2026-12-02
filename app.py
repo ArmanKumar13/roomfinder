@@ -331,6 +331,15 @@ def tenant_dashboard():
     if "user_id" not in session:
         return redirect("/login")
 
+    if session.get("role") == "owner":
+        return redirect("/my-rooms")
+
+    if session.get("role") == "admin":
+        return redirect("/admin")
+
+    if session.get("role") != "tenant":
+        return redirect("/")
+
     search = request.args.get("search", "").strip()
 
     cursor = mysql.connection.cursor(dictionary=True)
@@ -589,7 +598,21 @@ def edit_room(room_id):
     if "user_id" not in session:
         return redirect("/login")
 
+    if session.get("role") != "owner":
+        flash("Access Denied!", "danger")
+        return redirect("/")
+
     cursor = mysql.connection.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT id FROM rooms
+        WHERE id=%s AND owner_id=%s
+    """, (room_id, session["user_id"]))
+
+    if not cursor.fetchone():
+        cursor.close()
+        flash("You cannot edit another owner's room.", "danger")
+        return redirect("/my-rooms")
 
     if request.method == "POST":
 
